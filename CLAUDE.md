@@ -86,12 +86,16 @@ during development; the pre-commit script uses the venv copies.
 
 ## Open work
 
-- **Rendezvous protocol**: claim-file format and atomic-mkdir helpers so two
-  rigs can independently agree on a session directory name without
-  coordinating. See the conversation history in this meta-repo for the design
-  sketch (rendezvous-via-NAS, ±N hour timestamp window, first-writer-wins).
-- **CLI**: `acquisition-builder merge <session_dir>` wrapper for the rig
-  post-rsync hook. Currently library-only.
+- **Nothing here has run on Windows or against the real share.** `transfer.py`
+  and `scripts/cli.py` have only met test doubles, so robocopy, UNC paths and
+  SMB locking are unexercised.
+- **Rendezvous pairs on folder-name timestamps**, which record when a rig's
+  software launched rather than when its data started. The asymmetric peer
+  window absorbs that offset; pairing on the data window itself (the video
+  `metadata.csv` mtime and the ReferenceTime span) would remove the guess.
+- **No way to produce a partial for a session already laid out on the share.**
+  `push` couples copy and partial, and `merge` only combines partials that
+  already exist.
 - Subject details, calibrations, stimulus_epochs in `SessionPartial` — add
   on demand.
 

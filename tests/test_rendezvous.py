@@ -22,15 +22,59 @@ class TestResolveSessionDir:
         assert second == first
 
     def test_outside_window_creates_new_session(self, tmp_path):
-        first = resolve_session_dir(tmp_path, subject_id="786867", start_time=BASE, window_hours=1)
+        first = resolve_session_dir(
+            tmp_path, subject_id="786867", start_time=BASE, peer_lead_minutes=60, peer_lag_minutes=60
+        )
         second = resolve_session_dir(
             tmp_path,
             subject_id="786867",
             start_time=BASE + timedelta(hours=2),
-            window_hours=1,
+            peer_lead_minutes=60,
+            peer_lag_minutes=60,
         )
         assert second != first
         assert second.name == "ecephys_786867_2026-07-08_12-00-00"
+
+    def test_peer_naming_an_earlier_instant_joins_within_lead(self, tmp_path):
+        """A behavior folder named at launch sits hours before the ephys start."""
+        behavior = resolve_session_dir(
+            tmp_path, subject_id="786867", start_time=BASE - timedelta(minutes=153)
+        )
+        ephys = resolve_session_dir(
+            tmp_path,
+            subject_id="786867",
+            start_time=BASE,
+            peer_lead_minutes=240,
+            peer_lag_minutes=10,
+        )
+        assert ephys == behavior
+
+    def test_peer_naming_a_later_instant_is_rejected_beyond_lag(self, tmp_path):
+        """The same offset the other way is a different session, not a late peer."""
+        later = resolve_session_dir(
+            tmp_path, subject_id="786867", start_time=BASE + timedelta(minutes=153)
+        )
+        ephys = resolve_session_dir(
+            tmp_path,
+            subject_id="786867",
+            start_time=BASE,
+            peer_lead_minutes=240,
+            peer_lag_minutes=10,
+        )
+        assert ephys != later
+
+    def test_nearest_candidate_wins_on_either_side(self, tmp_path):
+        far = resolve_session_dir(tmp_path, subject_id="786867", start_time=BASE - timedelta(minutes=200))
+        near = resolve_session_dir(tmp_path, subject_id="786867", start_time=BASE - timedelta(minutes=20))
+        chosen = resolve_session_dir(
+            tmp_path,
+            subject_id="786867",
+            start_time=BASE,
+            peer_lead_minutes=240,
+            peer_lag_minutes=10,
+        )
+        assert chosen == near
+        assert chosen != far
 
     def test_stale_lock_is_removed(self, tmp_path):
         lock = tmp_path / ".claim_ecephys_786867.lock"

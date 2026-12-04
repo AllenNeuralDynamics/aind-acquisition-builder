@@ -86,7 +86,7 @@ class TestRobocopyCopier:
         destination = tmp_path / "destination"
         calls = []
 
-        def fake_run(args, capture_output, text):
+        def fake_run(args, capture_output, text, check=False):
             calls.append((args, capture_output, text))
             return subprocess.CompletedProcess(args=args, returncode=7, stdout="ok", stderr="")
 
@@ -112,7 +112,7 @@ class TestRobocopyCopier:
         source = tmp_path / "source"
         source.mkdir()
 
-        def fake_run(args, capture_output, text):
+        def fake_run(args, capture_output, text, check=False):
             return subprocess.CompletedProcess(args=args, returncode=8, stdout="bad", stderr="worse")
 
         monkeypatch.setattr(subprocess, "run", fake_run)

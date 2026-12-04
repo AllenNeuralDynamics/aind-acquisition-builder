@@ -10,7 +10,6 @@ from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
-
 from zoneinfo import ZoneInfo
 
 from aind_acquisition_builder.session_name import (
@@ -23,8 +22,11 @@ from aind_acquisition_builder.session_name import (
 DEFAULT_PLATFORM = "ecephys"
 """Default session platform for BWCD sessions."""
 
-DEFAULT_WINDOW_HOURS = 2.0
-"""Default rendezvous matching window."""
+DEFAULT_PEER_LEAD_MINUTES = 120.0
+"""How far the peer rig's session name may precede this rig's, by default."""
+
+DEFAULT_PEER_LAG_MINUTES = 120.0
+"""How far the peer rig's session name may follow this rig's, by default."""
 
 DEFAULT_LOCK_TTL_SECONDS = 10 * 60
 """Age after which a claim lock is considered abandoned."""
@@ -125,7 +127,8 @@ def _matching_sessions(
     platform: str,
     subject_id: str,
     start_time: datetime,
-    window: timedelta,
+    peer_lead: timedelta,
+    peer_lag: timedelta,
     local_timezone: ZoneInfo,
 ) -> list[tuple[timedelta, Path, SessionName]]:
     start = _as_instant(start_time, local_timezone)
@@ -137,9 +140,9 @@ def _matching_sessions(
             continue
         # Compare absolute instants: a Z-form dir and a local-form start
         # resolve to the same moment even though their strings differ.
-        delta = abs(_as_instant(parsed.start_time, local_timezone) - start)
-        if delta <= window:
-            matches.append((delta, candidate, parsed))
+        delta = _as_instant(parsed.start_time, local_timezone) - start
+        if -peer_lead <= delta <= peer_lag:
+            matches.append((abs(delta), candidate, parsed))
 
     return sorted(matches, key=lambda item: (item[0], item[1].name))
 
@@ -149,7 +152,8 @@ def resolve_session_dir(
     *,
     subject_id: str,
     start_time: datetime,
-    window_hours: float = DEFAULT_WINDOW_HOURS,
+    peer_lead_minutes: float = DEFAULT_PEER_LEAD_MINUTES,
+    peer_lag_minutes: float = DEFAULT_PEER_LAG_MINUTES,
     platform: str = DEFAULT_PLATFORM,
     local_timezone: ZoneInfo = AIND_NAMING_TIMEZONE,
     lock_ttl_seconds: float = DEFAULT_LOCK_TTL_SECONDS,
@@ -164,13 +168,22 @@ def resolve_session_dir(
     and one whose start time is local-wall-clock rendezvous into the same
     directory. The created directory is always named in ``local_timezone``
     (AIND spec: naive local, no timezone specifier).
+
+    The window is one-sided on purpose. A rig whose folder name records when
+    its software launched rather than when data started always names an
+    instant earlier than its peer, never later, so the peer's tolerance
+    belongs on that side alone; widening both sides instead would admit a
+    different session of the same subject for no gain. ``peer_lead_minutes``
+    is how far the peer may precede this rig, ``peer_lag_minutes`` how far it
+    may follow, and each rig's profile sets the pair in its own orientation.
     """
-    if window_hours < 0:
-        raise ValueError("window_hours must be non-negative")
+    if peer_lead_minutes < 0 or peer_lag_minutes < 0:
+        raise ValueError("peer_lead_minutes and peer_lag_minutes must be non-negative")
 
     stage = Path(stage)
     stage.mkdir(parents=True, exist_ok=True)
-    window = timedelta(hours=window_hours)
+    peer_lead = timedelta(minutes=peer_lead_minutes)
+    peer_lag = timedelta(minutes=peer_lag_minutes)
 
     with claim_lock(
         stage,
@@ -184,7 +197,8 @@ def resolve_session_dir(
             platform=platform,
             subject_id=subject_id,
             start_time=start_time,
-            window=window,
+            peer_lead=peer_lead,
+            peer_lag=peer_lag,
             local_timezone=local_timezone,
         )
         if matches:
@@ -200,7 +214,8 @@ def preview_session_dir(
     *,
     subject_id: str,
     start_time: datetime,
-    window_hours: float = DEFAULT_WINDOW_HOURS,
+    peer_lead_minutes: float = DEFAULT_PEER_LEAD_MINUTES,
+    peer_lag_minutes: float = DEFAULT_PEER_LAG_MINUTES,
     platform: str = DEFAULT_PLATFORM,
     local_timezone: ZoneInfo = AIND_NAMING_TIMEZONE,
 ) -> Path:
@@ -209,8 +224,8 @@ def preview_session_dir(
     This does not acquire a claim lock and does not create directories. It is
     intended for dry-run display only.
     """
-    if window_hours < 0:
-        raise ValueError("window_hours must be non-negative")
+    if peer_lead_minutes < 0 or peer_lag_minutes < 0:
+        raise ValueError("peer_lead_minutes and peer_lag_minutes must be non-negative")
 
     stage = Path(stage)
     if stage.exists():
@@ -219,7 +234,8 @@ def preview_session_dir(
             platform=platform,
             subject_id=subject_id,
             start_time=start_time,
-            window=timedelta(hours=window_hours),
+            peer_lead=timedelta(minutes=peer_lead_minutes),
+            peer_lag=timedelta(minutes=peer_lag_minutes),
             local_timezone=local_timezone,
         )
         if matches:

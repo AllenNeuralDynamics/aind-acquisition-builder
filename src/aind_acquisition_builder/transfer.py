@@ -29,7 +29,10 @@ class RobocopyCopier:
 
         step.destination.parent.mkdir(parents=True, exist_ok=True)
         args = self._args(step)
-        result = subprocess.run(args, capture_output=True, text=True)
+        # check=False is load-bearing: robocopy returns 0-7 on success (bit flags
+        # for what it copied) and only >=8 is a failure, so a raising check would
+        # reject every copy that actually moved a file.
+        result = subprocess.run(args, capture_output=True, text=True, check=False)
 
         if result.returncode >= 8:
             command = " ".join(args)

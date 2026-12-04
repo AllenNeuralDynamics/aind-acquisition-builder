@@ -18,7 +18,6 @@ from aind_acquisition_builder.models import SessionPartial
 from aind_acquisition_builder.profiles import BehaviorProfile, EcephysProfile, RigProfile
 from aind_acquisition_builder.rendezvous import (
     DEFAULT_PLATFORM,
-    DEFAULT_WINDOW_HOURS,
     preview_session_dir,
     resolve_session_dir,
 )
@@ -126,7 +125,8 @@ def push_recording(
     subject_id: str,
     recording: str,
     start_time: str | None = None,
-    window_hours: float = DEFAULT_WINDOW_HOURS,
+    peer_lead_minutes: float | None = None,
+    peer_lag_minutes: float | None = None,
     dry_run: bool = False,
     insertions: Path | None = None,
     copier: _PlanCopier | None = None,
@@ -141,7 +141,8 @@ def push_recording(
         profile.stage,
         subject_id=subject_id,
         start_time=resolved_start_time,
-        window_hours=window_hours,
+        peer_lead_minutes=(profile.peer_lead_minutes if peer_lead_minutes is None else peer_lead_minutes),
+        peer_lag_minutes=(profile.peer_lag_minutes if peer_lag_minutes is None else peer_lag_minutes),
         platform=DEFAULT_PLATFORM,
     )
     plan = build_transfer_plan(profile, recording=recording, session_dir=session_dir)

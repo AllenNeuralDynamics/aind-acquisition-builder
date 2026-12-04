@@ -23,7 +23,8 @@ class Push:
     subject: str
     recording: str
     start_time: str | None = None
-    window_hours: float = 2.0
+    peer_lead_minutes: float | None = None
+    peer_lag_minutes: float | None = None
     dry_run: bool = False
     insertions: Path | None = None
 
@@ -35,7 +36,8 @@ class Push:
             subject_id=self.subject,
             recording=self.recording,
             start_time=self.start_time,
-            window_hours=self.window_hours,
+            peer_lead_minutes=self.peer_lead_minutes,
+            peer_lag_minutes=self.peer_lag_minutes,
             dry_run=self.dry_run,
             insertions=self.insertions,
         )

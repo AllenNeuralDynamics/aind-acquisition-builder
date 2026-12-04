@@ -15,6 +15,12 @@ Modality = Literal["behavior", "ecephys"]
 DEFAULT_SOURCE_TIMEZONE = "America/Los_Angeles"
 """Zone used to interpret naive recording-folder timestamps (no ``Z``/offset)."""
 
+DEFAULT_PEER_LEAD_MINUTES = 120.0
+"""How far the peer rig's session name may precede this rig's, by default."""
+
+DEFAULT_PEER_LAG_MINUTES = 120.0
+"""How far the peer rig's session name may follow this rig's, by default."""
+
 
 @dataclass(frozen=True)
 class SourceRoot:
@@ -37,6 +43,8 @@ class BehaviorProfile:
     source_root: Path
     parser: str = "justframes"
     source_timezone: str = DEFAULT_SOURCE_TIMEZONE
+    peer_lead_minutes: float = DEFAULT_PEER_LEAD_MINUTES
+    peer_lag_minutes: float = DEFAULT_PEER_LAG_MINUTES
     modality: Literal["behavior"] = "behavior"
 
 
@@ -53,6 +61,8 @@ class EcephysProfile:
     merge_into_ecephys: bool = False
     metadata_source_name: str | None = None
     source_timezone: str = DEFAULT_SOURCE_TIMEZONE
+    peer_lead_minutes: float = DEFAULT_PEER_LEAD_MINUTES
+    peer_lag_minutes: float = DEFAULT_PEER_LAG_MINUTES
     modality: Literal["ecephys"] = "ecephys"
 
 
@@ -67,6 +77,8 @@ def load_profile(path: Path | str) -> RigProfile:
     stage = _required_path(data, "stage")
     instrument_id = _required_str(data, "instrument_id")
     source_timezone = _timezone(data)
+    peer_lead_minutes = _optional_minutes(data, "peer_lead_minutes", DEFAULT_PEER_LEAD_MINUTES)
+    peer_lag_minutes = _optional_minutes(data, "peer_lag_minutes", DEFAULT_PEER_LAG_MINUTES)
 
     if modality == "behavior":
         return BehaviorProfile(
@@ -75,6 +87,8 @@ def load_profile(path: Path | str) -> RigProfile:
             source_root=_required_path(data, "source_root"),
             parser=_optional_str(data, "parser") or "justframes",
             source_timezone=source_timezone,
+            peer_lead_minutes=peer_lead_minutes,
+            peer_lag_minutes=peer_lag_minutes,
         )
 
     if modality == "ecephys":
@@ -88,6 +102,8 @@ def load_profile(path: Path | str) -> RigProfile:
             merge_into_ecephys=bool(data.get("merge_into_ecephys", False)),
             metadata_source_name=_optional_str(data, "metadata_source_name"),
             source_timezone=source_timezone,
+            peer_lead_minutes=peer_lead_minutes,
+            peer_lag_minutes=peer_lag_minutes,
         )
 
     raise ValueError(f"unsupported profile modality: {modality!r}")
@@ -101,6 +117,16 @@ def _timezone(data: dict[str, Any]) -> str:
     except (ZoneInfoNotFoundError, ValueError) as exc:
         raise ValueError(f"profile field 'source_timezone' is not a valid IANA zone: {value!r}") from exc
     return value
+
+
+def _optional_minutes(data: dict[str, Any], key: str, default: float) -> float:
+    """Read a non-negative minute count, falling back to *default* when unset."""
+    value = data.get(key)
+    if value is None:
+        return default
+    if not isinstance(value, int | float) or isinstance(value, bool) or value < 0:
+        raise ValueError(f"profile field {key!r} must be a non-negative number of minutes")
+    return float(value)
 
 
 def _required_str(data: dict[str, Any], key: str) -> str:
