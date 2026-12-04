@@ -6,7 +6,7 @@ build-backend = "hatchling.build"
 name = "aind-acquisition-builder"
 description = "Make you some acquisition.jsons for questionable good"
 license = "MIT"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 authors = [
   { name = "Allen Institute for Neural Dynamics" },
   { name = "Galen Lynch", email = "galen@galenlynch.com" },
@@ -16,7 +16,20 @@ readme = "README.md"
 version = "0.1.0"
 
 dependencies = [
+    "aind-data-schema>=2.7.1",
+    "tyro>=1.0.15",
 ]
+
+[project.optional-dependencies]
+behavior = ["aind-behavior-video-metadata"]
+ecephys = ["aind-bwcd-ephys-metadata-generation"]
+all = [
+    "aind-behavior-video-metadata",
+    "aind-bwcd-ephys-metadata-generation",
+]
+
+[project.scripts]
+acquisition-builder = "aind_acquisition_builder.scripts.cli:main"
 
 [project.urls]
 Repository = "https://github.com/AllenNeuralDynamics/aind-acquisition-builder/"
@@ -33,7 +46,7 @@ packages = ["src/aind_acquisition_builder"]
 
 [tool.ruff]
 line-length = 120
-target-version = "py310"
+target-version = "py312"
 extend-exclude = ["scratch"]
 
 [tool.ruff.lint]
@@ -79,8 +92,19 @@ strict = true
 show_error_codes = true
 exclude = ["scratch"]
 
+[tool.uv.sources]
+aind-behavior-video-metadata = { path = "../aind-behavior-video-metadata", editable = true }
+aind-bwcd-ephys-metadata-generation = { path = "../aind-bwcd-ephys-metadata-generation", editable = true }
+
 [[tool.mypy.overrides]]
 module = "tests.*"
 disallow_untyped_defs = false
 disallow_incomplete_defs = false
 
+[[tool.mypy.overrides]]
+module = [
+  "aind_data_schema.*",
+  "aind_behavior_video_metadata.*",
+  "aind_bwcd_ephys_metadata_generation.*",
+]
+ignore_missing_imports = true

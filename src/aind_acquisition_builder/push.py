@@ -1,0 +1,263 @@
+"""High-level push workflow for one rig contribution."""
+
+from __future__ import annotations
+
+import re
+import socket
+from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path
+from typing import Protocol
+from zoneinfo import ZoneInfo
+
+from aind_acquisition_builder.io import write_partial
+from aind_acquisition_builder.layout import TransferPlan, format_transfer_plan, validate_transfer_plan
+from aind_acquisition_builder.layouts.behavior import plan_behavior_transfer
+from aind_acquisition_builder.layouts.ecephys import plan_ecephys_transfer
+from aind_acquisition_builder.models import SessionPartial
+from aind_acquisition_builder.profiles import BehaviorProfile, EcephysProfile, RigProfile
+from aind_acquisition_builder.rendezvous import (
+    DEFAULT_PLATFORM,
+    DEFAULT_WINDOW_HOURS,
+    preview_session_dir,
+    resolve_session_dir,
+)
+from aind_acquisition_builder.session_name import TIMESTAMP_PATTERN, parse_timestamp
+from aind_acquisition_builder.transfer import RobocopyCopier
+
+_RECORDING_NAME_RE = re.compile(rf"^(?P<subject_id>[^_]+)_(?P<timestamp>{TIMESTAMP_PATTERN})$")
+
+
+class _PlanCopier(Protocol):
+    def copy_plan(self, plan: TransferPlan) -> None:
+        """Copy a validated transfer plan."""
+
+
+@dataclass(frozen=True)
+class PushResult:
+    """Result from a push or dry-run."""
+
+    session_dir: Path
+    plan: TransferPlan
+    partial_path: Path | None = None
+
+    @property
+    def plan_text(self) -> str:
+        """Human-readable copy plan."""
+        return format_transfer_plan(self.plan)
+
+
+def infer_start_time(
+    recording: str,
+    *,
+    subject_id: str,
+    source_timezone: ZoneInfo = ZoneInfo("America/Los_Angeles"),
+) -> datetime:
+    """Infer acquisition start time from a recording folder name.
+
+    A timestamp carrying a timezone (``...T101200Z`` or an ``±HHMM`` offset) is
+    honored as-is; a naive AIND ``SUBJECT_YYYY-MM-DD_HH-MM-SS`` timestamp is
+    localized with ``source_timezone``. Always returns an aware datetime.
+    """
+    match = _RECORDING_NAME_RE.match(recording)
+    if match is None:
+        raise ValueError(
+            "could not infer start time from recording name; pass --start-time or use SUBJECT_YYYY-MM-DD_HH-MM-SS"
+        )
+
+    _check_recording_subject(match.group("subject_id"), subject_id)
+    parsed = parse_timestamp(match.group("timestamp"))
+    if parsed is None:  # pragma: no cover - regex guarantees a parseable timestamp
+        raise ValueError(f"could not parse recording timestamp: {recording!r}")
+    return _localize(parsed, source_timezone)
+
+
+def parse_start_time(
+    value: str | None,
+    *,
+    recording: str,
+    subject_id: str,
+    source_timezone: ZoneInfo = ZoneInfo("America/Los_Angeles"),
+) -> datetime:
+    """Parse an explicit start time or infer it from the recording name.
+
+    Naive values are localized with ``source_timezone``; values carrying a
+    timezone are honored. Always returns an aware datetime.
+    """
+    if value is None:
+        return infer_start_time(recording, subject_id=subject_id, source_timezone=source_timezone)
+
+    parsed: datetime | None = None
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        for fmt in ("%Y-%m-%d_%H-%M-%S", "%Y-%m-%dT%H%M%S%z"):
+            try:
+                parsed = datetime.strptime(value, fmt)
+                break
+            except ValueError:
+                continue
+
+    if parsed is None:
+        raise ValueError(f"could not parse start time: {value!r}")
+    return _localize(parsed, source_timezone)
+
+
+def _localize(value: datetime, source_timezone: ZoneInfo) -> datetime:
+    """Attach ``source_timezone`` to a naive datetime; leave aware values as-is."""
+    return value if value.tzinfo is not None else value.replace(tzinfo=source_timezone)
+
+
+def build_transfer_plan(profile: RigProfile, *, recording: str, session_dir: Path) -> TransferPlan:
+    """Build the copy plan for a profile and recording."""
+    if isinstance(profile, BehaviorProfile):
+        return plan_behavior_transfer(profile.source_root / recording, session_dir)
+
+    return plan_ecephys_transfer(
+        [source_root.source_for_recording(recording) for source_root in profile.source_roots],
+        session_dir,
+        merge_into_ecephys=profile.merge_into_ecephys,
+    )
+
+
+def push_recording(
+    profile: RigProfile,
+    *,
+    subject_id: str,
+    recording: str,
+    start_time: str | None = None,
+    window_hours: float = DEFAULT_WINDOW_HOURS,
+    dry_run: bool = False,
+    insertions: Path | None = None,
+    copier: _PlanCopier | None = None,
+) -> PushResult:
+    """Resolve, transfer, generate metadata, and write one rig partial."""
+    source_timezone = ZoneInfo(profile.source_timezone)
+    resolved_start_time = parse_start_time(
+        start_time, recording=recording, subject_id=subject_id, source_timezone=source_timezone
+    )
+    resolver = preview_session_dir if dry_run else resolve_session_dir
+    session_dir = resolver(
+        profile.stage,
+        subject_id=subject_id,
+        start_time=resolved_start_time,
+        window_hours=window_hours,
+        platform=DEFAULT_PLATFORM,
+    )
+    plan = build_transfer_plan(profile, recording=recording, session_dir=session_dir)
+    validate_transfer_plan(plan)
+
+    if dry_run:
+        return PushResult(session_dir=session_dir, plan=plan)
+
+    (copier or RobocopyCopier()).copy_plan(plan)
+    partial = build_partial(
+        profile, subject_id=subject_id, recording=recording, session_dir=session_dir, insertions=insertions
+    )
+    partial_path = write_partial(session_dir, profile.modality, partial)
+    return PushResult(session_dir=session_dir, plan=plan, partial_path=partial_path)
+
+
+def build_partial(
+    profile: RigProfile,
+    *,
+    subject_id: str,
+    recording: str,
+    session_dir: Path,
+    insertions: Path | None = None,
+) -> SessionPartial:
+    """Build a ``SessionPartial`` for a copied rig contribution."""
+    if isinstance(profile, BehaviorProfile):
+        return build_behavior_partial(profile, subject_id=subject_id, session_dir=session_dir)
+    return build_ecephys_partial(
+        profile,
+        subject_id=subject_id,
+        recording=recording,
+        session_dir=session_dir,
+        insertions=insertions,
+    )
+
+
+def build_behavior_partial(profile: BehaviorProfile, *, subject_id: str, session_dir: Path) -> SessionPartial:
+    """Build behavior partial metadata from the landed asset files."""
+    if profile.parser != "justframes":
+        raise ValueError(f"unsupported behavior parser: {profile.parser!r}")
+
+    try:
+        from aind_behavior_video_metadata.parsers.justframes import parse_justframes_session
+        from aind_behavior_video_metadata.stream import build_behavior_video_stream
+    except ImportError as exc:
+        raise ImportError("Install aind-acquisition-builder[behavior] to push behavior metadata") from exc
+
+    session = parse_justframes_session(session_dir)
+    stream = build_behavior_video_stream(session)
+    return SessionPartial(
+        subject_id=subject_id,
+        instrument_id=profile.instrument_id,
+        data_streams=[stream],
+        source_hostname=socket.gethostname(),
+    )
+
+
+def build_ecephys_partial(
+    profile: EcephysProfile,
+    *,
+    subject_id: str,
+    recording: str,
+    session_dir: Path,
+    insertions: Path | None = None,
+) -> SessionPartial:
+    """Build ecephys partial metadata from the landed asset files."""
+    try:
+        from aind_bwcd_ephys_metadata_generation.acquisition import generate_ecephys_stream
+        from aind_bwcd_ephys_metadata_generation.models.insertion import SessionInsertions
+        from aind_bwcd_ephys_metadata_generation.models.rig_config import RigConfig
+        from aind_bwcd_ephys_metadata_generation.parsers.openephys import parse_settings_xml
+    except ImportError as exc:
+        raise ImportError("Install aind-acquisition-builder[ecephys] to push ecephys metadata") from exc
+
+    rig_config = RigConfig.model_validate_json(profile.rig_config.read_text())
+    insertions_path = _resolve_insertions_path(profile, recording=recording, override=insertions)
+    session_insertions = SessionInsertions.model_validate_json(insertions_path.read_text())
+    if session_insertions.subject_id != subject_id:
+        raise ValueError(
+            f"insertions subject_id {session_insertions.subject_id!r} does not match push subject_id {subject_id!r}"
+        )
+
+    recording_path = _ecephys_metadata_recording_path(profile, session_dir=session_dir)
+    recording_metadata = parse_settings_xml(recording_path)
+    stream = generate_ecephys_stream(recording_metadata, session_insertions, rig_config)
+
+    return SessionPartial(
+        subject_id=subject_id,
+        instrument_id=profile.instrument_id,
+        data_streams=[stream],
+        experimenters=rig_config.experimenters,
+        source_hostname=socket.gethostname(),
+    )
+
+
+def _check_recording_subject(recording_subject_id: str, subject_id: str) -> None:
+    if recording_subject_id != subject_id:
+        raise ValueError(f"recording subject_id {recording_subject_id!r} does not match {subject_id!r}")
+
+
+def _resolve_insertions_path(profile: EcephysProfile, *, recording: str, override: Path | None) -> Path:
+    if override is not None:
+        return override
+    if profile.insertions is not None:
+        return profile.insertions
+    if profile.insertions_dir is not None:
+        return profile.insertions_dir / f"{recording}.json"
+    raise ValueError("ecephys push requires insertions or insertions_dir in the profile, or --insertions")
+
+
+def _ecephys_metadata_recording_path(profile: EcephysProfile, *, session_dir: Path) -> Path:
+    if profile.merge_into_ecephys:
+        return session_dir / "ecephys"
+
+    source_name = profile.metadata_source_name or profile.source_roots[0].name
+    known_names = {source_root.name for source_root in profile.source_roots}
+    if source_name not in known_names:
+        raise ValueError(f"metadata_source_name {source_name!r} is not one of {sorted(known_names)}")
+    return session_dir / "ecephys" / source_name

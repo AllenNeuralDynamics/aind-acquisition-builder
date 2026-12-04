@@ -1,0 +1,154 @@
+"""Rig profile models and TOML loading."""
+
+from __future__ import annotations
+
+import tomllib
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Literal
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+from aind_acquisition_builder.layout import NamedSource
+
+Modality = Literal["behavior", "ecephys"]
+
+DEFAULT_SOURCE_TIMEZONE = "America/Los_Angeles"
+"""Zone used to interpret naive recording-folder timestamps (no ``Z``/offset)."""
+
+
+@dataclass(frozen=True)
+class SourceRoot:
+    """Named source root configured for a rig."""
+
+    name: str
+    root: Path
+
+    def source_for_recording(self, recording: str) -> NamedSource:
+        """Resolve this root for one recording folder."""
+        return NamedSource(self.name, self.root / recording)
+
+
+@dataclass(frozen=True)
+class BehaviorProfile:
+    """Stable behavior rig settings."""
+
+    stage: Path
+    instrument_id: str
+    source_root: Path
+    parser: str = "justframes"
+    source_timezone: str = DEFAULT_SOURCE_TIMEZONE
+    modality: Literal["behavior"] = "behavior"
+
+
+@dataclass(frozen=True)
+class EcephysProfile:
+    """Stable ecephys rig settings."""
+
+    stage: Path
+    instrument_id: str
+    source_roots: tuple[SourceRoot, ...]
+    rig_config: Path
+    insertions: Path | None = None
+    insertions_dir: Path | None = None
+    merge_into_ecephys: bool = False
+    metadata_source_name: str | None = None
+    source_timezone: str = DEFAULT_SOURCE_TIMEZONE
+    modality: Literal["ecephys"] = "ecephys"
+
+
+RigProfile = BehaviorProfile | EcephysProfile
+
+
+def load_profile(path: Path | str) -> RigProfile:
+    """Load a behavior or ecephys rig profile from TOML."""
+    path = Path(path)
+    data = tomllib.loads(path.read_text())
+    modality = _required_str(data, "modality")
+    stage = _required_path(data, "stage")
+    instrument_id = _required_str(data, "instrument_id")
+    source_timezone = _timezone(data)
+
+    if modality == "behavior":
+        return BehaviorProfile(
+            stage=stage,
+            instrument_id=instrument_id,
+            source_root=_required_path(data, "source_root"),
+            parser=_optional_str(data, "parser") or "justframes",
+            source_timezone=source_timezone,
+        )
+
+    if modality == "ecephys":
+        return EcephysProfile(
+            stage=stage,
+            instrument_id=instrument_id,
+            source_roots=_source_roots(data),
+            rig_config=_required_path(data, "rig_config"),
+            insertions=_optional_path(data, "insertions"),
+            insertions_dir=_optional_path(data, "insertions_dir"),
+            merge_into_ecephys=bool(data.get("merge_into_ecephys", False)),
+            metadata_source_name=_optional_str(data, "metadata_source_name"),
+            source_timezone=source_timezone,
+        )
+
+    raise ValueError(f"unsupported profile modality: {modality!r}")
+
+
+def _timezone(data: dict[str, Any]) -> str:
+    """Read and validate the ``source_timezone`` field (defaults to the lab zone)."""
+    value = _optional_str(data, "source_timezone") or DEFAULT_SOURCE_TIMEZONE
+    try:
+        ZoneInfo(value)
+    except (ZoneInfoNotFoundError, ValueError) as exc:
+        raise ValueError(f"profile field 'source_timezone' is not a valid IANA zone: {value!r}") from exc
+    return value
+
+
+def _required_str(data: dict[str, Any], key: str) -> str:
+    value = data.get(key)
+    if not isinstance(value, str) or not value:
+        raise ValueError(f"profile field {key!r} must be a non-empty string")
+    return value
+
+
+def _optional_str(data: dict[str, Any], key: str) -> str | None:
+    value = data.get(key)
+    if value is None:
+        return None
+    if not isinstance(value, str) or not value:
+        raise ValueError(f"profile field {key!r} must be a non-empty string when set")
+    return value
+
+
+def _required_path(data: dict[str, Any], key: str) -> Path:
+    return Path(_required_str(data, key))
+
+
+def _optional_path(data: dict[str, Any], key: str) -> Path | None:
+    value = _optional_str(data, key)
+    return Path(value) if value is not None else None
+
+
+def _source_roots(data: dict[str, Any]) -> tuple[SourceRoot, ...]:
+    raw = data.get("source_roots")
+    if not isinstance(raw, list) or not raw:
+        raise ValueError("ecephys profiles require a non-empty source_roots list")
+
+    roots: list[SourceRoot] = []
+    for index, entry in enumerate(raw, start=1):
+        if isinstance(entry, str):
+            roots.append(SourceRoot(name=f"source{index}", root=Path(entry)))
+            continue
+
+        if isinstance(entry, dict):
+            name = entry.get("name")
+            path = entry.get("path", entry.get("root"))
+            if not isinstance(name, str) or not name:
+                raise ValueError("source_roots table entries require a non-empty name")
+            if not isinstance(path, str) or not path:
+                raise ValueError("source_roots table entries require a non-empty path or root")
+            roots.append(SourceRoot(name=name, root=Path(path)))
+            continue
+
+        raise ValueError("source_roots entries must be strings or tables")
+
+    return tuple(roots)

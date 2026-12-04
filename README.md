@@ -28,7 +28,56 @@ pip install aind-acquisition-builder
 
 To develop the code, run:
 ```bash
-uv sync
+uv sync --all-extras --all-groups
+```
+
+## CLI
+
+`acquisition-builder` can push one rig's contribution into a shared session
+directory and later merge all `partial_*.json` files into `acquisition.json`.
+For the intended boundary between this reusable builder and rig-specific
+operator tooling, see [RIG_LAYERING.md](RIG_LAYERING.md).
+
+Behavior rig profile example:
+
+```toml
+modality = "behavior"
+stage = '\\vast\bwcd\staging'
+instrument_id = "EPHYS_RIG_323"
+source_root = "D:/behavior-sessions"
+parser = "justframes"
+```
+
+Ecephys rig profile example:
+
+```toml
+modality = "ecephys"
+stage = '\\vast\bwcd\staging'
+instrument_id = "EPHYS_RIG_323"
+rig_config = "C:/metadata/rig_config.json"
+insertions_dir = "C:/metadata/insertions"
+metadata_source_name = "recording"
+
+[[source_roots]]
+name = "recording"
+path = "D:/open-ephys"
+
+[[source_roots]]
+name = "sync"
+path = "E:/open-ephys"
+```
+
+Run a dry run first:
+
+```bash
+acquisition-builder push --profile ephys_rig323.toml --subject 786867 --recording 786867_2026-07-08_10-12-00 --dry-run
+```
+
+Then push and merge:
+
+```bash
+acquisition-builder push --profile ephys_rig323.toml --subject 786867 --recording 786867_2026-07-08_10-12-00
+acquisition-builder merge //vast/bwcd/staging/ecephys_786867_2026-07-08_10-12-00 --acquisition-type "Ephys + Behavior"
 ```
 
 ## Development
