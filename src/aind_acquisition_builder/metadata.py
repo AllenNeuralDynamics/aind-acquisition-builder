@@ -2,8 +2,9 @@
 
 Nothing here generates or merges metadata. Core files are recognized by name, for both schema generations: v2's
 ``aind_data_schema.core.metadata.CORE_FILES`` plus v1's ``rig`` and ``session``, which v2 renamed to ``instrument`` and
-``acquisition``. They land in the session's ``metadata-dir/``, the folder the dynamic-foraging GUI writes and
-staged sessions already use, which is passed to the transfer service as ``metadata_dir``.
+``acquisition``. Per-source ``acquisition_<source>.json`` / ``instrument_<source>.json``, which the transfer service's
+gather step merges, are carried too. They land in the session's ``metadata-dir/``, the folder the dynamic-foraging GUI
+writes and staged sessions already use, which is passed to the transfer service as ``metadata_dir``.
 """
 
 from __future__ import annotations
@@ -21,6 +22,8 @@ SESSION_METADATA_DIR = "metadata-dir"
 
 V1_ONLY_CORE_FILES = ("rig", "session")
 METADATA_FILE_NAMES = tuple(f"{name}.json" for name in (*CORE_FILES, *V1_ONLY_CORE_FILES))
+CONTRIBUTION_GLOBS = ("acquisition_*.json", "instrument_*.json")
+"""Per-source files the transfer service's gather step merges when the bare core file is absent."""
 
 
 class SchemaGeneration(StrEnum):
@@ -79,13 +82,12 @@ def classify_metadata_file(path: Path) -> SchemaGeneration | None:
 
 
 def find_metadata_files(directories: Iterable[Path]) -> list[MetadataFile]:
-    """Return the core metadata files directly inside each existing directory, in directory order."""
+    """Return the core and per-source contribution files directly inside each existing directory, in directory order."""
     found: list[MetadataFile] = []
     for directory in directories:
-        for name in METADATA_FILE_NAMES:
-            path = directory / name
-            if path.is_file():
-                found.append(MetadataFile(path=path, generation=classify_metadata_file(path)))
+        paths = [directory / name for name in METADATA_FILE_NAMES]
+        paths += sorted(p for pattern in CONTRIBUTION_GLOBS for p in directory.glob(pattern))
+        found.extend(MetadataFile(path=p, generation=classify_metadata_file(p)) for p in paths if p.is_file())
     return found
 
 

@@ -1,0 +1,1707 @@
+{
+   "object_type": "Instrument",
+   "describedBy": "https://raw.githubusercontent.com/AllenNeuralDynamics/aind-data-schema/main/src/aind_data_schema/core/instrument.py",
+   "schema_version": "2.2.8",
+   "location": null,
+   "instrument_id": "ND_Ephys.2-Beh",
+   "modification_date": "2026-11-19",
+   "modalities": [
+      {
+         "name": "Behavior",
+         "abbreviation": "behavior"
+      },
+      {
+         "name": "Behavior videos",
+         "abbreviation": "behavior-videos"
+      }
+   ],
+   "calibrations": [],
+   "coordinate_system": {
+      "object_type": "Coordinate system",
+      "name": "origin",
+      "origin": "Bregma",
+      "axes": [
+         {
+            "object_type": "Axis",
+            "name": "X",
+            "direction": "Left_to_right"
+         },
+         {
+            "object_type": "Axis",
+            "name": "Y",
+            "direction": "Anterior_to_posterior"
+         },
+         {
+            "object_type": "Axis",
+            "name": "Z",
+            "direction": "Inferior_to_superior"
+         }
+      ],
+      "axis_unit": "millimeter",
+      "handedness": null
+   },
+   "global_coordinate_system": {
+      "object_type": "Coordinate system",
+      "name": "origin",
+      "origin": "Bregma",
+      "axes": [
+         {
+            "object_type": "Axis",
+            "name": "X",
+            "direction": "Left_to_right"
+         },
+         {
+            "object_type": "Axis",
+            "name": "Y",
+            "direction": "Anterior_to_posterior"
+         },
+         {
+            "object_type": "Axis",
+            "name": "Z",
+            "direction": "Inferior_to_superior"
+         }
+      ],
+      "axis_unit": "millimeter",
+      "handedness": null
+   },
+   "temperature_control": null,
+   "notes": null,
+   "connections": [
+      {
+         "object_type": "Connection",
+         "source_device": "harp_behavior",
+         "source_port": "DO0",
+         "target_device": "FaceCamera",
+         "target_port": "OPTOIN",
+         "send_and_receive": false
+      },
+      {
+         "object_type": "Connection",
+         "source_device": "harp_behavior",
+         "source_port": "DO0",
+         "target_device": "SideCamera",
+         "target_port": "OPTOIN",
+         "send_and_receive": false
+      },
+      {
+         "object_type": "Connection",
+         "source_device": "harp_behavior",
+         "source_port": "DO0",
+         "target_device": "FrontCamera",
+         "target_port": "OPTOIN",
+         "send_and_receive": false
+      },
+      {
+         "object_type": "Connection",
+         "source_device": "harp_behavior",
+         "source_port": "DO2",
+         "target_device": "speaker",
+         "target_port": null,
+         "send_and_receive": false
+      },
+      {
+         "object_type": "Connection",
+         "source_device": "harp_behavior",
+         "source_port": "DIPort0",
+         "target_device": "photodiode",
+         "target_port": "0",
+         "send_and_receive": false
+      },
+      {
+         "object_type": "Connection",
+         "source_device": "harp_behavior",
+         "source_port": "SupplyPort0",
+         "target_device": "water_valve_solenoid",
+         "target_port": null,
+         "send_and_receive": false
+      },
+      {
+         "object_type": "Connection",
+         "source_device": "harp_treadmill",
+         "source_port": null,
+         "target_device": "magnetic_brake",
+         "target_port": null,
+         "send_and_receive": true
+      },
+      {
+         "object_type": "Connection",
+         "source_device": "harp_treadmill",
+         "source_port": null,
+         "target_device": "torque_sensor",
+         "target_port": null,
+         "send_and_receive": true
+      },
+      {
+         "object_type": "Connection",
+         "source_device": "harp_treadmill",
+         "source_port": null,
+         "target_device": "rotary_encoder",
+         "target_port": null,
+         "send_and_receive": true
+      },
+      {
+         "object_type": "Connection",
+         "source_device": "harp_clock_generator",
+         "source_port": "ClkOut",
+         "target_device": "harp_behavior",
+         "target_port": "ClkIn",
+         "send_and_receive": false
+      },
+      {
+         "object_type": "Connection",
+         "source_device": "harp_clock_generator",
+         "source_port": "ClkOut",
+         "target_device": "harp_treadmill",
+         "target_port": "ClkIn",
+         "send_and_receive": false
+      },
+      {
+         "object_type": "Connection",
+         "source_device": "harp_clock_generator",
+         "source_port": "ClkOut",
+         "target_device": "harp_olfactometer",
+         "target_port": "ClkIn",
+         "send_and_receive": false
+      },
+      {
+         "object_type": "Connection",
+         "source_device": "harp_clock_generator",
+         "source_port": "ClkOut",
+         "target_device": "manipulator",
+         "target_port": "ClkIn",
+         "send_and_receive": false
+      },
+      {
+         "object_type": "Connection",
+         "source_device": "harp_clock_generator",
+         "source_port": "ClkOut",
+         "target_device": "harp_environment_sensor",
+         "target_port": "ClkIn",
+         "send_and_receive": false
+      },
+      {
+         "object_type": "Connection",
+         "source_device": "computer",
+         "source_port": "USB",
+         "target_device": "harp_behavior",
+         "target_port": "USB",
+         "send_and_receive": true
+      },
+      {
+         "object_type": "Connection",
+         "source_device": "computer",
+         "source_port": "USB",
+         "target_device": "harp_treadmill",
+         "target_port": "USB",
+         "send_and_receive": true
+      },
+      {
+         "object_type": "Connection",
+         "source_device": "computer",
+         "source_port": "USB",
+         "target_device": "harp_olfactometer",
+         "target_port": "USB",
+         "send_and_receive": true
+      },
+      {
+         "object_type": "Connection",
+         "source_device": "computer",
+         "source_port": "USB",
+         "target_device": "manipulator",
+         "target_port": "USB",
+         "send_and_receive": true
+      },
+      {
+         "object_type": "Connection",
+         "source_device": "computer",
+         "source_port": "USB",
+         "target_device": "harp_environment_sensor",
+         "target_port": "USB",
+         "send_and_receive": true
+      },
+      {
+         "object_type": "Connection",
+         "source_device": "computer",
+         "source_port": "USB",
+         "target_device": "harp_clock_generator",
+         "target_port": "USB",
+         "send_and_receive": true
+      },
+      {
+         "object_type": "Connection",
+         "source_device": "computer",
+         "source_port": "USB",
+         "target_device": "FaceCamera",
+         "target_port": "USB",
+         "send_and_receive": true
+      },
+      {
+         "object_type": "Connection",
+         "source_device": "computer",
+         "source_port": "USB",
+         "target_device": "SideCamera",
+         "target_port": "USB",
+         "send_and_receive": true
+      },
+      {
+         "object_type": "Connection",
+         "source_device": "computer",
+         "source_port": "USB",
+         "target_device": "FrontCamera",
+         "target_port": "USB",
+         "send_and_receive": true
+      },
+      {
+         "object_type": "Connection",
+         "source_device": "computer",
+         "source_port": "HDMI",
+         "target_device": "screen_left",
+         "target_port": "HDMI",
+         "send_and_receive": false
+      },
+      {
+         "object_type": "Connection",
+         "source_device": "computer",
+         "source_port": "HDMI",
+         "target_device": "screen_center",
+         "target_port": "HDMI",
+         "send_and_receive": false
+      },
+      {
+         "object_type": "Connection",
+         "source_device": "computer",
+         "source_port": "HDMI",
+         "target_device": "screen_right",
+         "target_port": "HDMI",
+         "send_and_receive": false
+      }
+   ],
+   "components": [
+      {
+         "object_type": "Computer",
+         "name": "computer",
+         "serial_number": "rig-pc-example-2",
+         "manufacturer": {
+            "name": "Allen Institute for Neural Dynamics",
+            "abbreviation": "AIND",
+            "registry": "Research Organization Registry (ROR)",
+            "registry_identifier": "04szwah67"
+         },
+         "model": null,
+         "additional_settings": null,
+         "notes": null,
+         "operating_system": "Windows-11-10.0.22631-SP0"
+      },
+      {
+         "object_type": "Harp device",
+         "name": "harp_behavior",
+         "serial_number": null,
+         "manufacturer": {
+            "name": "Open Ephys Production Site",
+            "abbreviation": "OEPS",
+            "registry": "Research Organization Registry (ROR)",
+            "registry_identifier": "007rkz355"
+         },
+         "model": null,
+         "additional_settings": null,
+         "notes": null,
+         "data_interface": "USB",
+         "channels": [
+            {
+               "object_type": "DAQ channel",
+               "channel_name": "DO0",
+               "channel_type": "Digital Output",
+               "port": null,
+               "channel_index": null,
+               "sample_rate": null,
+               "sample_rate_unit": null,
+               "event_based_sampling": null
+            },
+            {
+               "object_type": "DAQ channel",
+               "channel_name": "DO0",
+               "channel_type": "Digital Output",
+               "port": null,
+               "channel_index": null,
+               "sample_rate": null,
+               "sample_rate_unit": null,
+               "event_based_sampling": null
+            },
+            {
+               "object_type": "DAQ channel",
+               "channel_name": "DO0",
+               "channel_type": "Digital Output",
+               "port": null,
+               "channel_index": null,
+               "sample_rate": null,
+               "sample_rate_unit": null,
+               "event_based_sampling": null
+            },
+            {
+               "object_type": "DAQ channel",
+               "channel_name": "DO2",
+               "channel_type": "Digital Output",
+               "port": null,
+               "channel_index": null,
+               "sample_rate": null,
+               "sample_rate_unit": null,
+               "event_based_sampling": null
+            },
+            {
+               "object_type": "DAQ channel",
+               "channel_name": "DIPort0",
+               "channel_type": "Digital Input",
+               "port": null,
+               "channel_index": null,
+               "sample_rate": null,
+               "sample_rate_unit": null,
+               "event_based_sampling": null
+            },
+            {
+               "object_type": "DAQ channel",
+               "channel_name": "SupplyPort0",
+               "channel_type": "Digital Output",
+               "port": null,
+               "channel_index": null,
+               "sample_rate": null,
+               "sample_rate_unit": null,
+               "event_based_sampling": null
+            }
+         ],
+         "firmware_version": null,
+         "hardware_version": null,
+         "harp_device_type": {
+            "whoami": 1216,
+            "name": "Behavior"
+         },
+         "core_version": null,
+         "tag_version": null,
+         "is_clock_generator": false
+      },
+      {
+         "object_type": "Speaker",
+         "relative_position": [
+            "Superior"
+         ],
+         "coordinate_system": null,
+         "local_coordinate_system": null,
+         "transform": null,
+         "name": "speaker",
+         "serial_number": null,
+         "manufacturer": {
+            "name": "Tymphany",
+            "abbreviation": null,
+            "registry": null,
+            "registry_identifier": null
+         },
+         "model": "XT25SC90-04",
+         "additional_settings": null,
+         "notes": null
+      },
+      {
+         "object_type": "Device",
+         "name": "photodiode",
+         "serial_number": null,
+         "manufacturer": {
+            "name": "Allen Institute for Neural Dynamics",
+            "abbreviation": "AIND",
+            "registry": "Research Organization Registry (ROR)",
+            "registry_identifier": "04szwah67"
+         },
+         "model": "",
+         "additional_settings": null,
+         "notes": null
+      },
+      {
+         "object_type": "Device",
+         "name": "water_valve_solenoid",
+         "serial_number": null,
+         "manufacturer": {
+            "name": "The Lee Company",
+            "abbreviation": null,
+            "registry": null,
+            "registry_identifier": null
+         },
+         "model": "LHDB1233518H",
+         "additional_settings": null,
+         "notes": null
+      },
+      {
+         "object_type": "Harp device",
+         "name": "harp_treadmill",
+         "serial_number": null,
+         "manufacturer": {
+            "name": "Allen Institute for Neural Dynamics",
+            "abbreviation": "AIND",
+            "registry": "Research Organization Registry (ROR)",
+            "registry_identifier": "04szwah67"
+         },
+         "model": null,
+         "additional_settings": null,
+         "notes": null,
+         "data_interface": "USB",
+         "channels": [
+            {
+               "object_type": "DAQ channel",
+               "channel_name": "magnetic_brake",
+               "channel_type": "Analog Output",
+               "port": null,
+               "channel_index": null,
+               "sample_rate": null,
+               "sample_rate_unit": null,
+               "event_based_sampling": null
+            },
+            {
+               "object_type": "DAQ channel",
+               "channel_name": "torque_sensor",
+               "channel_type": "Analog Input",
+               "port": null,
+               "channel_index": null,
+               "sample_rate": null,
+               "sample_rate_unit": null,
+               "event_based_sampling": null
+            },
+            {
+               "object_type": "DAQ channel",
+               "channel_name": "rotary_encoder",
+               "channel_type": "Digital Input",
+               "port": null,
+               "channel_index": null,
+               "sample_rate": null,
+               "sample_rate_unit": null,
+               "event_based_sampling": null
+            }
+         ],
+         "firmware_version": null,
+         "hardware_version": null,
+         "harp_device_type": {
+            "whoami": 1402,
+            "name": "Treadmill"
+         },
+         "core_version": null,
+         "tag_version": null,
+         "is_clock_generator": false
+      },
+      {
+         "object_type": "Device",
+         "name": "magnetic_brake",
+         "serial_number": null,
+         "manufacturer": {
+            "name": "Placid Industries",
+            "abbreviation": null,
+            "registry": null,
+            "registry_identifier": null
+         },
+         "model": "B1-2FM",
+         "additional_settings": null,
+         "notes": null
+      },
+      {
+         "object_type": "Device",
+         "name": "rotary_encoder",
+         "serial_number": null,
+         "manufacturer": {
+            "name": "Allen Institute for Neural Dynamics",
+            "abbreviation": "AIND",
+            "registry": "Research Organization Registry (ROR)",
+            "registry_identifier": "04szwah67"
+         },
+         "model": "AMT102-V",
+         "additional_settings": null,
+         "notes": null
+      },
+      {
+         "object_type": "Device",
+         "name": "torque_sensor",
+         "serial_number": null,
+         "manufacturer": {
+            "name": "Transducer Techniques",
+            "abbreviation": null,
+            "registry": null,
+            "registry_identifier": null
+         },
+         "model": "RTS-10",
+         "additional_settings": null,
+         "notes": null
+      },
+      {
+         "object_type": "Olfactometer",
+         "name": "harp_olfactometer",
+         "serial_number": null,
+         "manufacturer": {
+            "name": "Champalimaud Foundation",
+            "abbreviation": "Champalimaud",
+            "registry": "Research Organization Registry (ROR)",
+            "registry_identifier": "03g001n57"
+         },
+         "model": null,
+         "additional_settings": null,
+         "notes": null,
+         "data_interface": "USB",
+         "channels": [
+            {
+               "object_type": "Olfactometer channel",
+               "channel_index": 0,
+               "channel_type": "Odor",
+               "flow_capacity": 100,
+               "flow_unit": "mL/min"
+            },
+            {
+               "object_type": "Olfactometer channel",
+               "channel_index": 1,
+               "channel_type": "Odor",
+               "flow_capacity": 100,
+               "flow_unit": "mL/min"
+            },
+            {
+               "object_type": "Olfactometer channel",
+               "channel_index": 2,
+               "channel_type": "Odor",
+               "flow_capacity": 100,
+               "flow_unit": "mL/min"
+            },
+            {
+               "object_type": "Olfactometer channel",
+               "channel_index": 3,
+               "channel_type": "Carrier",
+               "flow_capacity": 1000,
+               "flow_unit": "mL/min"
+            }
+         ],
+         "firmware_version": null,
+         "hardware_version": null,
+         "harp_device_type": {
+            "whoami": 1140,
+            "name": "Olfactometer"
+         },
+         "core_version": null,
+         "tag_version": null,
+         "is_clock_generator": false
+      },
+      {
+         "object_type": "Harp device",
+         "name": "manipulator",
+         "serial_number": null,
+         "manufacturer": {
+            "name": "Open Ephys Production Site",
+            "abbreviation": "OEPS",
+            "registry": "Research Organization Registry (ROR)",
+            "registry_identifier": "007rkz355"
+         },
+         "model": null,
+         "additional_settings": null,
+         "notes": null,
+         "data_interface": "USB",
+         "channels": [],
+         "firmware_version": null,
+         "hardware_version": null,
+         "harp_device_type": {
+            "whoami": 1130,
+            "name": "StepperDriver"
+         },
+         "core_version": null,
+         "tag_version": null,
+         "is_clock_generator": false
+      },
+      {
+         "object_type": "Harp device",
+         "name": "harp_environment_sensor",
+         "serial_number": null,
+         "manufacturer": {
+            "name": "Open Ephys Production Site",
+            "abbreviation": "OEPS",
+            "registry": "Research Organization Registry (ROR)",
+            "registry_identifier": "007rkz355"
+         },
+         "model": null,
+         "additional_settings": null,
+         "notes": null,
+         "data_interface": "USB",
+         "channels": [],
+         "firmware_version": null,
+         "hardware_version": null,
+         "harp_device_type": {
+            "whoami": 1405,
+            "name": "EnvironmentSensor"
+         },
+         "core_version": null,
+         "tag_version": null,
+         "is_clock_generator": false
+      },
+      {
+         "object_type": "Harp device",
+         "name": "harp_clock_generator",
+         "serial_number": null,
+         "manufacturer": {
+            "name": "Allen Institute for Neural Dynamics",
+            "abbreviation": "AIND",
+            "registry": "Research Organization Registry (ROR)",
+            "registry_identifier": "04szwah67"
+         },
+         "model": null,
+         "additional_settings": null,
+         "notes": null,
+         "data_interface": "USB",
+         "channels": [
+            {
+               "object_type": "DAQ channel",
+               "channel_name": "ClkOut",
+               "channel_type": "Digital Output",
+               "port": null,
+               "channel_index": null,
+               "sample_rate": null,
+               "sample_rate_unit": null,
+               "event_based_sampling": null
+            }
+         ],
+         "firmware_version": null,
+         "hardware_version": null,
+         "harp_device_type": {
+            "whoami": 1404,
+            "name": "WhiteRabbit"
+         },
+         "core_version": null,
+         "tag_version": null,
+         "is_clock_generator": true
+      },
+      {
+         "object_type": "Wheel",
+         "name": "wheel",
+         "serial_number": null,
+         "manufacturer": {
+            "name": "Allen Institute for Neural Dynamics",
+            "abbreviation": "AIND",
+            "registry": "Research Organization Registry (ROR)",
+            "registry_identifier": "04szwah67"
+         },
+         "model": null,
+         "additional_settings": null,
+         "notes": "https://tinyurl.com/AI-RunningWheel",
+         "radius": "7.5",
+         "width": "3.5",
+         "size_unit": "centimeter",
+         "encoder": {
+            "object_type": "Device",
+            "name": "rotary_encoder",
+            "serial_number": null,
+            "manufacturer": {
+               "name": "Allen Institute for Neural Dynamics",
+               "abbreviation": "AIND",
+               "registry": "Research Organization Registry (ROR)",
+               "registry_identifier": "04szwah67"
+            },
+            "model": "AMT102-V",
+            "additional_settings": null,
+            "notes": null
+         },
+         "pulse_per_revolution": 8192,
+         "magnetic_brake": {
+            "object_type": "Device",
+            "name": "magnetic_brake",
+            "serial_number": null,
+            "manufacturer": {
+               "name": "Placid Industries",
+               "abbreviation": null,
+               "registry": null,
+               "registry_identifier": null
+            },
+            "model": "B1-2FM",
+            "additional_settings": null,
+            "notes": null
+         },
+         "torque_sensor": {
+            "object_type": "Device",
+            "name": "torque_sensor",
+            "serial_number": null,
+            "manufacturer": {
+               "name": "Transducer Techniques",
+               "abbreviation": null,
+               "registry": null,
+               "registry_identifier": null
+            },
+            "model": "RTS-10",
+            "additional_settings": null,
+            "notes": null
+         }
+      },
+      {
+         "object_type": "Monitor",
+         "relative_position": [
+            "Anterior",
+            "Left"
+         ],
+         "coordinate_system": {
+            "object_type": "Coordinate system",
+            "name": "SIPE_MONITOR_RTF",
+            "origin": "Front_center",
+            "axes": [
+               {
+                  "object_type": "Axis",
+                  "name": "X",
+                  "direction": "Left_to_right"
+               },
+               {
+                  "object_type": "Axis",
+                  "name": "Y",
+                  "direction": "Down_to_up"
+               },
+               {
+                  "object_type": "Axis",
+                  "name": "Z",
+                  "direction": "Back_to_front"
+               }
+            ],
+            "axis_unit": "millimeter",
+            "handedness": null
+         },
+         "local_coordinate_system": {
+            "object_type": "Coordinate system",
+            "name": "SIPE_MONITOR_RTF",
+            "origin": "Front_center",
+            "axes": [
+               {
+                  "object_type": "Axis",
+                  "name": "X",
+                  "direction": "Left_to_right"
+               },
+               {
+                  "object_type": "Axis",
+                  "name": "Y",
+                  "direction": "Down_to_up"
+               },
+               {
+                  "object_type": "Axis",
+                  "name": "Z",
+                  "direction": "Back_to_front"
+               }
+            ],
+            "axis_unit": "millimeter",
+            "handedness": null
+         },
+         "transform": [
+            {
+               "object_type": "Translation",
+               "translation": [
+                  -166.917756,
+                  13.09016,
+                  35.75264
+               ],
+               "reference_coordinate_system": "global"
+            },
+            {
+               "object_type": "Rotation",
+               "angles": [
+                  0.0,
+                  1.0472,
+                  0.0
+               ],
+               "angles_unit": "radians",
+               "axis_order": "xyz",
+               "reference_coordinate_system": "global",
+               "rotation_direction": "right_hand",
+               "pivot": "global"
+            }
+         ],
+         "name": "screen_left",
+         "serial_number": null,
+         "manufacturer": {
+            "name": "LG",
+            "abbreviation": null,
+            "registry": "Research Organization Registry (ROR)",
+            "registry_identifier": "02b948n83"
+         },
+         "model": "LG LP097QX1",
+         "additional_settings": null,
+         "notes": null,
+         "refresh_rate": 60,
+         "width": 20,
+         "height": 15,
+         "size_unit": "pixel",
+         "viewing_distance": "17.120496728737383",
+         "viewing_distance_unit": "centimeter",
+         "contrast": null,
+         "contrast_unit": null,
+         "brightness": 100,
+         "brightness_unit": "percent"
+      },
+      {
+         "object_type": "Monitor",
+         "relative_position": [
+            "Anterior"
+         ],
+         "coordinate_system": {
+            "object_type": "Coordinate system",
+            "name": "SIPE_MONITOR_RTF",
+            "origin": "Front_center",
+            "axes": [
+               {
+                  "object_type": "Axis",
+                  "name": "X",
+                  "direction": "Left_to_right"
+               },
+               {
+                  "object_type": "Axis",
+                  "name": "Y",
+                  "direction": "Down_to_up"
+               },
+               {
+                  "object_type": "Axis",
+                  "name": "Z",
+                  "direction": "Back_to_front"
+               }
+            ],
+            "axis_unit": "millimeter",
+            "handedness": null
+         },
+         "local_coordinate_system": {
+            "object_type": "Coordinate system",
+            "name": "SIPE_MONITOR_RTF",
+            "origin": "Front_center",
+            "axes": [
+               {
+                  "object_type": "Axis",
+                  "name": "X",
+                  "direction": "Left_to_right"
+               },
+               {
+                  "object_type": "Axis",
+                  "name": "Y",
+                  "direction": "Down_to_up"
+               },
+               {
+                  "object_type": "Axis",
+                  "name": "Z",
+                  "direction": "Back_to_front"
+               }
+            ],
+            "axis_unit": "millimeter",
+            "handedness": null
+         },
+         "transform": [
+            {
+               "object_type": "Translation",
+               "translation": [
+                  0.0,
+                  13.09016,
+                  132.7
+               ],
+               "reference_coordinate_system": "global"
+            },
+            {
+               "object_type": "Rotation",
+               "angles": [
+                  0.0,
+                  0.0,
+                  0.0
+               ],
+               "angles_unit": "radians",
+               "axis_order": "xyz",
+               "reference_coordinate_system": "global",
+               "rotation_direction": "right_hand",
+               "pivot": "global"
+            }
+         ],
+         "name": "screen_center",
+         "serial_number": null,
+         "manufacturer": {
+            "name": "LG",
+            "abbreviation": null,
+            "registry": "Research Organization Registry (ROR)",
+            "registry_identifier": "02b948n83"
+         },
+         "model": "LG LP097QX1",
+         "additional_settings": null,
+         "notes": null,
+         "refresh_rate": 60,
+         "width": 20,
+         "height": 15,
+         "size_unit": "pixel",
+         "viewing_distance": "13.334407481708963",
+         "viewing_distance_unit": "centimeter",
+         "contrast": null,
+         "contrast_unit": null,
+         "brightness": 100,
+         "brightness_unit": "percent"
+      },
+      {
+         "object_type": "Monitor",
+         "relative_position": [
+            "Anterior",
+            "Right"
+         ],
+         "coordinate_system": {
+            "object_type": "Coordinate system",
+            "name": "SIPE_MONITOR_RTF",
+            "origin": "Front_center",
+            "axes": [
+               {
+                  "object_type": "Axis",
+                  "name": "X",
+                  "direction": "Left_to_right"
+               },
+               {
+                  "object_type": "Axis",
+                  "name": "Y",
+                  "direction": "Down_to_up"
+               },
+               {
+                  "object_type": "Axis",
+                  "name": "Z",
+                  "direction": "Back_to_front"
+               }
+            ],
+            "axis_unit": "millimeter",
+            "handedness": null
+         },
+         "local_coordinate_system": {
+            "object_type": "Coordinate system",
+            "name": "SIPE_MONITOR_RTF",
+            "origin": "Front_center",
+            "axes": [
+               {
+                  "object_type": "Axis",
+                  "name": "X",
+                  "direction": "Left_to_right"
+               },
+               {
+                  "object_type": "Axis",
+                  "name": "Y",
+                  "direction": "Down_to_up"
+               },
+               {
+                  "object_type": "Axis",
+                  "name": "Z",
+                  "direction": "Back_to_front"
+               }
+            ],
+            "axis_unit": "millimeter",
+            "handedness": null
+         },
+         "transform": [
+            {
+               "object_type": "Translation",
+               "translation": [
+                  166.917756,
+                  13.09016,
+                  35.75264
+               ],
+               "reference_coordinate_system": "global"
+            },
+            {
+               "object_type": "Rotation",
+               "angles": [
+                  0.0,
+                  -1.0472,
+                  0.0
+               ],
+               "angles_unit": "radians",
+               "axis_order": "xyz",
+               "reference_coordinate_system": "global",
+               "rotation_direction": "right_hand",
+               "pivot": "global"
+            }
+         ],
+         "name": "screen_right",
+         "serial_number": null,
+         "manufacturer": {
+            "name": "LG",
+            "abbreviation": null,
+            "registry": "Research Organization Registry (ROR)",
+            "registry_identifier": "02b948n83"
+         },
+         "model": "LG LP097QX1",
+         "additional_settings": null,
+         "notes": null,
+         "refresh_rate": 60,
+         "width": 20,
+         "height": 15,
+         "size_unit": "pixel",
+         "viewing_distance": "17.120496728737383",
+         "viewing_distance_unit": "centimeter",
+         "contrast": null,
+         "contrast_unit": null,
+         "brightness": 100,
+         "brightness_unit": "percent"
+      },
+      {
+         "object_type": "Camera assembly",
+         "relative_position": [
+            "Posterior",
+            "Left"
+         ],
+         "coordinate_system": null,
+         "local_coordinate_system": null,
+         "transform": null,
+         "name": "FaceCamera_assembly",
+         "target": "Face",
+         "camera": {
+            "object_type": "Camera",
+            "name": "FaceCamera",
+            "serial_number": "25092539",
+            "manufacturer": {
+               "name": "Teledyne FLIR",
+               "abbreviation": "FLIR",
+               "registry": "Research Organization Registry (ROR)",
+               "registry_identifier": "01j1gwp17"
+            },
+            "model": "Blackfly S BFS-U3-04S2M",
+            "additional_settings": {
+               "device_type": "SpinnakerCamera",
+               "calibration": null,
+               "serial_number": "25092539",
+               "binning": 1,
+               "color_processing": "Default",
+               "exposure": 1000,
+               "gain": 3.0,
+               "gamma": null,
+               "adc_bit_depth": 0,
+               "pixel_format": 0,
+               "region_of_interest": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 720,
+                  "height": 540
+               },
+               "video_writer": {
+                  "video_writer_type": "FFMPEG",
+                  "frame_rate": 120,
+                  "container_extension": "mp4",
+                  "output_arguments": "-vf \"scale=out_color_matrix=bt709:out_range=full,format=bgr24,scale=out_range=full\" -c:v h264_nvenc -pix_fmt yuv420p -color_range full -colorspace bt709 -color_trc linear -tune hq -preset p4 -rc vbr -cq 12 -b:v 0M -metadata author=\"Allen Institute for Neural Dynamics\" -maxrate 700M -bufsize 350M",
+                  "input_arguments": "-colorspace bt709 -color_primaries bt709 -color_range full -color_trc linear"
+               }
+            },
+            "notes": null,
+            "detector_type": "Camera",
+            "data_interface": "USB",
+            "cooling": "No cooling",
+            "frame_rate": "120.0",
+            "frame_rate_unit": "hertz",
+            "immersion": null,
+            "chroma": "Monochrome",
+            "sensor_width": 720,
+            "sensor_height": 540,
+            "size_unit": "pixel",
+            "sensor_format": "1/2.9",
+            "sensor_format_unit": "inch",
+            "bit_depth": null,
+            "bin_mode": "No binning",
+            "bin_width": null,
+            "bin_height": null,
+            "bin_unit": "pixel",
+            "gain": "3.0",
+            "crop_offset_x": null,
+            "crop_offset_y": null,
+            "crop_width": 720,
+            "crop_height": 540,
+            "crop_unit": "pixel",
+            "recording_software": null,
+            "driver": null,
+            "driver_version": null
+         },
+         "lens": {
+            "object_type": "Lens",
+            "name": "face_camera_lens",
+            "serial_number": null,
+            "manufacturer": {
+               "name": "Fujinon",
+               "abbreviation": null,
+               "registry": null,
+               "registry_identifier": null
+            },
+            "model": "CF50ZA-1S",
+            "additional_settings": null,
+            "notes": null
+         },
+         "filter": {
+            "object_type": "Filter",
+            "name": "long_pass_camera_filter",
+            "serial_number": null,
+            "manufacturer": {
+               "name": "Thorlabs",
+               "abbreviation": null,
+               "registry": "Research Organization Registry (ROR)",
+               "registry_identifier": "04gsnvb07"
+            },
+            "model": null,
+            "additional_settings": null,
+            "notes": null,
+            "filter_type": "Long pass",
+            "cut_off_wavelength": null,
+            "cut_on_wavelength": 810,
+            "center_wavelength": null,
+            "wavelength_unit": "nanometer"
+         }
+      },
+      {
+         "object_type": "Camera assembly",
+         "relative_position": [
+            "Lateral"
+         ],
+         "coordinate_system": null,
+         "local_coordinate_system": null,
+         "transform": null,
+         "name": "SideCamera_assembly",
+         "target": "Body",
+         "camera": {
+            "object_type": "Camera",
+            "name": "SideCamera",
+            "serial_number": "25354660",
+            "manufacturer": {
+               "name": "Teledyne FLIR",
+               "abbreviation": "FLIR",
+               "registry": "Research Organization Registry (ROR)",
+               "registry_identifier": "01j1gwp17"
+            },
+            "model": "Blackfly S BFS-U3-04S2M",
+            "additional_settings": {
+               "device_type": "SpinnakerCamera",
+               "calibration": null,
+               "serial_number": "25354660",
+               "binning": 1,
+               "color_processing": "Default",
+               "exposure": 1000,
+               "gain": 3.0,
+               "gamma": null,
+               "adc_bit_depth": 0,
+               "pixel_format": 0,
+               "region_of_interest": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 720,
+                  "height": 540
+               },
+               "video_writer": {
+                  "video_writer_type": "FFMPEG",
+                  "frame_rate": 120,
+                  "container_extension": "mp4",
+                  "output_arguments": "-vf \"scale=out_color_matrix=bt709:out_range=full,format=bgr24,scale=out_range=full\" -c:v h264_nvenc -pix_fmt yuv420p -color_range full -colorspace bt709 -color_trc linear -tune hq -preset p4 -rc vbr -cq 12 -b:v 0M -metadata author=\"Allen Institute for Neural Dynamics\" -maxrate 700M -bufsize 350M",
+                  "input_arguments": "-colorspace bt709 -color_primaries bt709 -color_range full -color_trc linear"
+               }
+            },
+            "notes": null,
+            "detector_type": "Camera",
+            "data_interface": "USB",
+            "cooling": "No cooling",
+            "frame_rate": "120.0",
+            "frame_rate_unit": "hertz",
+            "immersion": null,
+            "chroma": "Monochrome",
+            "sensor_width": 720,
+            "sensor_height": 540,
+            "size_unit": "pixel",
+            "sensor_format": "1/2.9",
+            "sensor_format_unit": "inch",
+            "bit_depth": null,
+            "bin_mode": "No binning",
+            "bin_width": null,
+            "bin_height": null,
+            "bin_unit": "pixel",
+            "gain": "3.0",
+            "crop_offset_x": null,
+            "crop_offset_y": null,
+            "crop_width": 720,
+            "crop_height": 540,
+            "crop_unit": "pixel",
+            "recording_software": null,
+            "driver": null,
+            "driver_version": null
+         },
+         "lens": {
+            "object_type": "Lens",
+            "name": "side_camera_lens",
+            "serial_number": null,
+            "manufacturer": {
+               "name": "Kowa",
+               "abbreviation": null,
+               "registry": "Research Organization Registry (ROR)",
+               "registry_identifier": "03zbwg482"
+            },
+            "model": "LM5JCM",
+            "additional_settings": null,
+            "notes": null
+         },
+         "filter": {
+            "object_type": "Filter",
+            "name": "long_pass_camera_filter",
+            "serial_number": null,
+            "manufacturer": {
+               "name": "Thorlabs",
+               "abbreviation": null,
+               "registry": "Research Organization Registry (ROR)",
+               "registry_identifier": "04gsnvb07"
+            },
+            "model": null,
+            "additional_settings": null,
+            "notes": null,
+            "filter_type": "Long pass",
+            "cut_off_wavelength": null,
+            "cut_on_wavelength": 810,
+            "center_wavelength": null,
+            "wavelength_unit": "nanometer"
+         }
+      },
+      {
+         "object_type": "Camera assembly",
+         "relative_position": [
+            "Posterior",
+            "Superior"
+         ],
+         "coordinate_system": null,
+         "local_coordinate_system": null,
+         "transform": null,
+         "name": "FrontCamera_assembly",
+         "target": "Face",
+         "camera": {
+            "object_type": "Camera",
+            "name": "FrontCamera",
+            "serial_number": "25092532",
+            "manufacturer": {
+               "name": "Teledyne FLIR",
+               "abbreviation": "FLIR",
+               "registry": "Research Organization Registry (ROR)",
+               "registry_identifier": "01j1gwp17"
+            },
+            "model": "Blackfly S BFS-U3-04S2M",
+            "additional_settings": {
+               "device_type": "SpinnakerCamera",
+               "calibration": null,
+               "serial_number": "25092532",
+               "binning": 1,
+               "color_processing": "Default",
+               "exposure": 1000,
+               "gain": 0.0,
+               "gamma": null,
+               "adc_bit_depth": 0,
+               "pixel_format": 0,
+               "region_of_interest": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 720,
+                  "height": 540
+               },
+               "video_writer": {
+                  "video_writer_type": "FFMPEG",
+                  "frame_rate": 120,
+                  "container_extension": "mp4",
+                  "output_arguments": "-vf \"scale=out_color_matrix=bt709:out_range=full,format=bgr24,scale=out_range=full\" -c:v h264_nvenc -pix_fmt yuv420p -color_range full -colorspace bt709 -color_trc linear -tune hq -preset p4 -rc vbr -cq 12 -b:v 0M -metadata author=\"Allen Institute for Neural Dynamics\" -maxrate 700M -bufsize 350M",
+                  "input_arguments": "-colorspace bt709 -color_primaries bt709 -color_range full -color_trc linear"
+               }
+            },
+            "notes": null,
+            "detector_type": "Camera",
+            "data_interface": "USB",
+            "cooling": "No cooling",
+            "frame_rate": "120.0",
+            "frame_rate_unit": "hertz",
+            "immersion": null,
+            "chroma": "Monochrome",
+            "sensor_width": 720,
+            "sensor_height": 540,
+            "size_unit": "pixel",
+            "sensor_format": "1/2.9",
+            "sensor_format_unit": "inch",
+            "bit_depth": null,
+            "bin_mode": "No binning",
+            "bin_width": null,
+            "bin_height": null,
+            "bin_unit": "pixel",
+            "gain": "0.0",
+            "crop_offset_x": null,
+            "crop_offset_y": null,
+            "crop_width": 720,
+            "crop_height": 540,
+            "crop_unit": "pixel",
+            "recording_software": null,
+            "driver": null,
+            "driver_version": null
+         },
+         "lens": {
+            "object_type": "Lens",
+            "name": "front_camera_lens",
+            "serial_number": null,
+            "manufacturer": {
+               "name": "Kowa",
+               "abbreviation": null,
+               "registry": "Research Organization Registry (ROR)",
+               "registry_identifier": "03zbwg482"
+            },
+            "model": "LM25HC",
+            "additional_settings": null,
+            "notes": null
+         },
+         "filter": {
+            "object_type": "Filter",
+            "name": "long_pass_camera_filter",
+            "serial_number": null,
+            "manufacturer": {
+               "name": "Thorlabs",
+               "abbreviation": null,
+               "registry": "Research Organization Registry (ROR)",
+               "registry_identifier": "04gsnvb07"
+            },
+            "model": null,
+            "additional_settings": null,
+            "notes": null,
+            "filter_type": "Long pass",
+            "cut_off_wavelength": null,
+            "cut_on_wavelength": 810,
+            "center_wavelength": null,
+            "wavelength_unit": "nanometer"
+         }
+      },
+      {
+         "object_type": "Camera",
+         "name": "FaceCamera",
+         "serial_number": "25092539",
+         "manufacturer": {
+            "name": "Teledyne FLIR",
+            "abbreviation": "FLIR",
+            "registry": "Research Organization Registry (ROR)",
+            "registry_identifier": "01j1gwp17"
+         },
+         "model": "Blackfly S BFS-U3-04S2M",
+         "additional_settings": {
+            "device_type": "SpinnakerCamera",
+            "calibration": null,
+            "serial_number": "25092539",
+            "binning": 1,
+            "color_processing": "Default",
+            "exposure": 1000,
+            "gain": 3.0,
+            "gamma": null,
+            "adc_bit_depth": 0,
+            "pixel_format": 0,
+            "region_of_interest": {
+               "x": 0,
+               "y": 0,
+               "width": 720,
+               "height": 540
+            },
+            "video_writer": {
+               "video_writer_type": "FFMPEG",
+               "frame_rate": 120,
+               "container_extension": "mp4",
+               "output_arguments": "-vf \"scale=out_color_matrix=bt709:out_range=full,format=bgr24,scale=out_range=full\" -c:v h264_nvenc -pix_fmt yuv420p -color_range full -colorspace bt709 -color_trc linear -tune hq -preset p4 -rc vbr -cq 12 -b:v 0M -metadata author=\"Allen Institute for Neural Dynamics\" -maxrate 700M -bufsize 350M",
+               "input_arguments": "-colorspace bt709 -color_primaries bt709 -color_range full -color_trc linear"
+            }
+         },
+         "notes": null,
+         "detector_type": "Camera",
+         "data_interface": "USB",
+         "cooling": "No cooling",
+         "frame_rate": "120.0",
+         "frame_rate_unit": "hertz",
+         "immersion": null,
+         "chroma": "Monochrome",
+         "sensor_width": 720,
+         "sensor_height": 540,
+         "size_unit": "pixel",
+         "sensor_format": "1/2.9",
+         "sensor_format_unit": "inch",
+         "bit_depth": null,
+         "bin_mode": "No binning",
+         "bin_width": null,
+         "bin_height": null,
+         "bin_unit": "pixel",
+         "gain": "3.0",
+         "crop_offset_x": null,
+         "crop_offset_y": null,
+         "crop_width": 720,
+         "crop_height": 540,
+         "crop_unit": "pixel",
+         "recording_software": null,
+         "driver": null,
+         "driver_version": null
+      },
+      {
+         "object_type": "Camera",
+         "name": "SideCamera",
+         "serial_number": "25354660",
+         "manufacturer": {
+            "name": "Teledyne FLIR",
+            "abbreviation": "FLIR",
+            "registry": "Research Organization Registry (ROR)",
+            "registry_identifier": "01j1gwp17"
+         },
+         "model": "Blackfly S BFS-U3-04S2M",
+         "additional_settings": {
+            "device_type": "SpinnakerCamera",
+            "calibration": null,
+            "serial_number": "25354660",
+            "binning": 1,
+            "color_processing": "Default",
+            "exposure": 1000,
+            "gain": 3.0,
+            "gamma": null,
+            "adc_bit_depth": 0,
+            "pixel_format": 0,
+            "region_of_interest": {
+               "x": 0,
+               "y": 0,
+               "width": 720,
+               "height": 540
+            },
+            "video_writer": {
+               "video_writer_type": "FFMPEG",
+               "frame_rate": 120,
+               "container_extension": "mp4",
+               "output_arguments": "-vf \"scale=out_color_matrix=bt709:out_range=full,format=bgr24,scale=out_range=full\" -c:v h264_nvenc -pix_fmt yuv420p -color_range full -colorspace bt709 -color_trc linear -tune hq -preset p4 -rc vbr -cq 12 -b:v 0M -metadata author=\"Allen Institute for Neural Dynamics\" -maxrate 700M -bufsize 350M",
+               "input_arguments": "-colorspace bt709 -color_primaries bt709 -color_range full -color_trc linear"
+            }
+         },
+         "notes": null,
+         "detector_type": "Camera",
+         "data_interface": "USB",
+         "cooling": "No cooling",
+         "frame_rate": "120.0",
+         "frame_rate_unit": "hertz",
+         "immersion": null,
+         "chroma": "Monochrome",
+         "sensor_width": 720,
+         "sensor_height": 540,
+         "size_unit": "pixel",
+         "sensor_format": "1/2.9",
+         "sensor_format_unit": "inch",
+         "bit_depth": null,
+         "bin_mode": "No binning",
+         "bin_width": null,
+         "bin_height": null,
+         "bin_unit": "pixel",
+         "gain": "3.0",
+         "crop_offset_x": null,
+         "crop_offset_y": null,
+         "crop_width": 720,
+         "crop_height": 540,
+         "crop_unit": "pixel",
+         "recording_software": null,
+         "driver": null,
+         "driver_version": null
+      },
+      {
+         "object_type": "Camera",
+         "name": "FrontCamera",
+         "serial_number": "25092532",
+         "manufacturer": {
+            "name": "Teledyne FLIR",
+            "abbreviation": "FLIR",
+            "registry": "Research Organization Registry (ROR)",
+            "registry_identifier": "01j1gwp17"
+         },
+         "model": "Blackfly S BFS-U3-04S2M",
+         "additional_settings": {
+            "device_type": "SpinnakerCamera",
+            "calibration": null,
+            "serial_number": "25092532",
+            "binning": 1,
+            "color_processing": "Default",
+            "exposure": 1000,
+            "gain": 0.0,
+            "gamma": null,
+            "adc_bit_depth": 0,
+            "pixel_format": 0,
+            "region_of_interest": {
+               "x": 0,
+               "y": 0,
+               "width": 720,
+               "height": 540
+            },
+            "video_writer": {
+               "video_writer_type": "FFMPEG",
+               "frame_rate": 120,
+               "container_extension": "mp4",
+               "output_arguments": "-vf \"scale=out_color_matrix=bt709:out_range=full,format=bgr24,scale=out_range=full\" -c:v h264_nvenc -pix_fmt yuv420p -color_range full -colorspace bt709 -color_trc linear -tune hq -preset p4 -rc vbr -cq 12 -b:v 0M -metadata author=\"Allen Institute for Neural Dynamics\" -maxrate 700M -bufsize 350M",
+               "input_arguments": "-colorspace bt709 -color_primaries bt709 -color_range full -color_trc linear"
+            }
+         },
+         "notes": null,
+         "detector_type": "Camera",
+         "data_interface": "USB",
+         "cooling": "No cooling",
+         "frame_rate": "120.0",
+         "frame_rate_unit": "hertz",
+         "immersion": null,
+         "chroma": "Monochrome",
+         "sensor_width": 720,
+         "sensor_height": 540,
+         "size_unit": "pixel",
+         "sensor_format": "1/2.9",
+         "sensor_format_unit": "inch",
+         "bit_depth": null,
+         "bin_mode": "No binning",
+         "bin_width": null,
+         "bin_height": null,
+         "bin_unit": "pixel",
+         "gain": "0.0",
+         "crop_offset_x": null,
+         "crop_offset_y": null,
+         "crop_width": 720,
+         "crop_height": 540,
+         "crop_unit": "pixel",
+         "recording_software": null,
+         "driver": null,
+         "driver_version": null
+      },
+      {
+         "object_type": "Filter",
+         "name": "screen_hot_mirror",
+         "serial_number": null,
+         "manufacturer": {
+            "name": "Other",
+            "abbreviation": null,
+            "registry": null,
+            "registry_identifier": null
+         },
+         "model": "HM-VS-1150",
+         "additional_settings": null,
+         "notes": "Dichroic filter to reflect visible light and pass infrared light; used to combine IR illumination with visible stimulus on the same screen.",
+         "filter_type": "Dichroic",
+         "cut_off_wavelength": 750,
+         "cut_on_wavelength": null,
+         "center_wavelength": null,
+         "wavelength_unit": "nanometer"
+      },
+      {
+         "object_type": "Light emitting diode",
+         "name": "face_ir_led",
+         "serial_number": null,
+         "manufacturer": {
+            "name": "Thorlabs",
+            "abbreviation": null,
+            "registry": "Research Organization Registry (ROR)",
+            "registry_identifier": "04gsnvb07"
+         },
+         "model": "M810L5",
+         "additional_settings": null,
+         "notes": null,
+         "wavelength": 810,
+         "wavelength_unit": "nanometer",
+         "bandwidth": null,
+         "bandwidth_unit": null
+      },
+      {
+         "object_type": "Light emitting diode",
+         "name": "side_ir_led",
+         "serial_number": null,
+         "manufacturer": {
+            "name": "Thorlabs",
+            "abbreviation": null,
+            "registry": "Research Organization Registry (ROR)",
+            "registry_identifier": "04gsnvb07"
+         },
+         "model": "M810L5",
+         "additional_settings": null,
+         "notes": null,
+         "wavelength": 810,
+         "wavelength_unit": "nanometer",
+         "bandwidth": null,
+         "bandwidth_unit": null
+      },
+      {
+         "object_type": "Lens",
+         "name": "face_ir_led_lens",
+         "serial_number": null,
+         "manufacturer": {
+            "name": "Thorlabs",
+            "abbreviation": null,
+            "registry": "Research Organization Registry (ROR)",
+            "registry_identifier": "04gsnvb07"
+         },
+         "model": "LA1255-B",
+         "additional_settings": null,
+         "notes": null
+      },
+      {
+         "object_type": "Lens",
+         "name": "side_ir_led_lens",
+         "serial_number": null,
+         "manufacturer": {
+            "name": "Thorlabs",
+            "abbreviation": null,
+            "registry": "Research Organization Registry (ROR)",
+            "registry_identifier": "04gsnvb07"
+         },
+         "model": "LA1805-B",
+         "additional_settings": null,
+         "notes": null
+      },
+      {
+         "object_type": "Lick spout assembly",
+         "name": "lick_spout_assembly",
+         "lick_spouts": [
+            {
+               "object_type": "Lick spout",
+               "name": "lick_spout",
+               "serial_number": null,
+               "manufacturer": {
+                  "name": "Other",
+                  "abbreviation": null,
+                  "registry": null,
+                  "registry_identifier": null
+               },
+               "model": "89875K27",
+               "additional_settings": null,
+               "notes": "Lick spout for water delivery, the tube is ordered from McMaster, cut to size and shaped by AIND",
+               "spout_diameter": "1.2",
+               "spout_diameter_unit": "millimeter",
+               "solenoid_valve": {
+                  "object_type": "Device",
+                  "name": "water_valve_solenoid",
+                  "serial_number": null,
+                  "manufacturer": {
+                     "name": "The Lee Company",
+                     "abbreviation": null,
+                     "registry": null,
+                     "registry_identifier": null
+                  },
+                  "model": "LHDB1233518H",
+                  "additional_settings": null,
+                  "notes": null
+               },
+               "lick_sensor": {
+                  "object_type": "Harp device",
+                  "name": "harp_lickometer",
+                  "serial_number": null,
+                  "manufacturer": {
+                     "name": "Allen Institute for Neural Dynamics",
+                     "abbreviation": "AIND",
+                     "registry": "Research Organization Registry (ROR)",
+                     "registry_identifier": "04szwah67"
+                  },
+                  "model": null,
+                  "additional_settings": null,
+                  "notes": null,
+                  "data_interface": "USB",
+                  "channels": [],
+                  "firmware_version": null,
+                  "hardware_version": null,
+                  "harp_device_type": {
+                     "whoami": 1400,
+                     "name": "LicketySplit"
+                  },
+                  "core_version": null,
+                  "tag_version": null,
+                  "is_clock_generator": false
+               },
+               "lick_sensor_type": "Capacitive"
+            }
+         ],
+         "motorized_stage": {
+            "object_type": "Motorized stage",
+            "name": "motorized_stage",
+            "serial_number": null,
+            "manufacturer": {
+               "name": "Allen Institute for Neural Dynamics",
+               "abbreviation": "AIND",
+               "registry": "Research Organization Registry (ROR)",
+               "registry_identifier": "04szwah67"
+            },
+            "model": "328-300-00",
+            "additional_settings": null,
+            "notes": "This stage is driven by the manipulator device.",
+            "travel": "30",
+            "travel_unit": "centimeter",
+            "firmware": null
+         }
+      }
+   ]
+}

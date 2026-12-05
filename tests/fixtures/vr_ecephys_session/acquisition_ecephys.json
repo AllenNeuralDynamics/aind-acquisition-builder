@@ -1,0 +1,940 @@
+{
+  "object_type": "Acquisition",
+  "describedBy": "https://raw.githubusercontent.com/AllenNeuralDynamics/aind-data-schema/main/src/aind_data_schema/core/acquisition.py",
+  "schema_version": "2.5.4",
+  "protocol_id": null,
+  "subject_id": "867423",
+  "specimen_id": null,
+  "acquisition_start_time": "2026-11-18T16:30:07-08:00",
+  "acquisition_start_tz": "US/Pacific",
+  "acquisition_end_time": "2026-11-18T17:36:27.310967-08:00",
+  "experimenters": [
+    "Alex Example",
+    "Blair Example",
+    "Casey Example",
+    "Drew Example"
+  ],
+  "ethics_review_id": null,
+  "instrument_id": "323_ND-EPHYS-2-VR",
+  "acquisition_type": "Extracellular electrophysiology",
+  "notes": null,
+  "coordinate_system": null,
+  "global_coordinate_system": null,
+  "calibrations": [],
+  "maintenance": [],
+  "data_streams": [
+    {
+      "object_type": "Data stream",
+      "stream_start_time": "2026-11-18T16:30:07-08:00",
+      "stream_end_time": "2026-11-18T17:36:27.310967-08:00",
+      "modalities": [
+        {
+          "name": "Extracellular electrophysiology",
+          "abbreviation": "ecephys"
+        }
+      ],
+      "code": null,
+      "notes": null,
+      "active_devices": [
+        "Probe_50197",
+        "Manipulator_50197",
+        "Probe_50720",
+        "Manipulator_50720",
+        "Probe_50198",
+        "Manipulator_50198",
+        "Probe_50213",
+        "Manipulator_50213",
+        "Probe_46101",
+        "Manipulator_46101",
+        "Neuropixels_Basestation"
+      ],
+      "configurations": [
+        {
+          "object_type": "Ephys assembly config",
+          "device_name": "EphysAssembly_50197",
+          "manipulator": {
+            "object_type": "Manipulator config",
+            "device_name": "Manipulator_50197",
+            "coordinate_system": {
+              "object_type": "Coordinate system",
+              "name": "Manipulator",
+              "origin": "Origin",
+              "axes": [
+                {
+                  "object_type": "Axis",
+                  "name": "X",
+                  "direction": "Positive"
+                },
+                {
+                  "object_type": "Axis",
+                  "name": "Y",
+                  "direction": "Positive"
+                },
+                {
+                  "object_type": "Axis",
+                  "name": "Z",
+                  "direction": "Positive"
+                }
+              ],
+              "axis_unit": "micrometer",
+              "handedness": null
+            },
+            "local_coordinate_system": {
+              "object_type": "Coordinate system",
+              "name": "Manipulator",
+              "origin": "Origin",
+              "axes": [
+                {
+                  "object_type": "Axis",
+                  "name": "X",
+                  "direction": "Positive"
+                },
+                {
+                  "object_type": "Axis",
+                  "name": "Y",
+                  "direction": "Positive"
+                },
+                {
+                  "object_type": "Axis",
+                  "name": "Z",
+                  "direction": "Positive"
+                }
+              ],
+              "axis_unit": "micrometer",
+              "handedness": null
+            },
+            "local_axis_positions": {
+              "object_type": "Translation",
+              "translation": [
+                6245.0,
+                1344.0,
+                9985.0
+              ],
+              "reference_coordinate_system": "global"
+            }
+          },
+          "probes": [
+            {
+              "object_type": "Probe config",
+              "device_name": "Probe_50197",
+              "primary_targeted_structure": {
+                "atlas": "CCFv3",
+                "name": "Orbital area, lateral part",
+                "acronym": "ORBl",
+                "id": "723"
+              },
+              "other_targeted_structure": null,
+              "atlas_coordinate": null,
+              "coordinate_system": {
+                "object_type": "Coordinate system",
+                "name": "BREGMA_RAS",
+                "origin": "Bregma",
+                "axes": [
+                  {
+                    "object_type": "Axis",
+                    "name": "ML",
+                    "direction": "Left_to_right"
+                  },
+                  {
+                    "object_type": "Axis",
+                    "name": "AP",
+                    "direction": "Posterior_to_anterior"
+                  },
+                  {
+                    "object_type": "Axis",
+                    "name": "SI",
+                    "direction": "Inferior_to_superior"
+                  }
+                ],
+                "axis_unit": "millimeter",
+                "handedness": null
+              },
+              "local_coordinate_system": {
+                "object_type": "Coordinate system",
+                "name": "CCFv3",
+                "origin": "Bregma",
+                "axes": [
+                  {
+                    "object_type": "Axis",
+                    "name": "ML",
+                    "direction": "Left_to_right"
+                  },
+                  {
+                    "object_type": "Axis",
+                    "name": "AP",
+                    "direction": "Posterior_to_anterior"
+                  },
+                  {
+                    "object_type": "Axis",
+                    "name": "SI",
+                    "direction": "Superior_to_inferior"
+                  }
+                ],
+                "axis_unit": "micrometer",
+                "handedness": null
+              },
+              "transform": [
+                {
+                  "object_type": "Translation",
+                  "translation": [
+                    -1.151935954293676,
+                    0.6521162960259068,
+                    -0.6529145662249807
+                  ],
+                  "reference_coordinate_system": "global"
+                },
+                {
+                  "object_type": "Rotation",
+                  "angles": [
+                    -152.6083823436838,
+                    6.791388879713184,
+                    4.152526659700688
+                  ],
+                  "angles_unit": "degrees",
+                  "axis_order": "xyz",
+                  "reference_coordinate_system": "global",
+                  "rotation_direction": "right_hand",
+                  "pivot": "global"
+                },
+                {
+                  "object_type": "Translation",
+                  "translation": [
+                    0.0,
+                    0.0,
+                    3.942
+                  ],
+                  "reference_coordinate_system": "global"
+                }
+              ],
+              "dye": "DiI",
+              "notes": "Target (InsertionTracking): ORBl. Example insertion note."
+            }
+          ],
+          "modules": [
+            {
+              "object_type": "MIS module config",
+              "arc_angle": -13.104875567830138,
+              "module_angle": 7.934167635480185,
+              "rotation_angle": -154.0,
+              "angle_unit": "degrees",
+              "notes": null
+            }
+          ]
+        },
+        {
+          "object_type": "Ephys assembly config",
+          "device_name": "EphysAssembly_50720",
+          "manipulator": {
+            "object_type": "Manipulator config",
+            "device_name": "Manipulator_50720",
+            "coordinate_system": {
+              "object_type": "Coordinate system",
+              "name": "Manipulator",
+              "origin": "Origin",
+              "axes": [
+                {
+                  "object_type": "Axis",
+                  "name": "X",
+                  "direction": "Positive"
+                },
+                {
+                  "object_type": "Axis",
+                  "name": "Y",
+                  "direction": "Positive"
+                },
+                {
+                  "object_type": "Axis",
+                  "name": "Z",
+                  "direction": "Positive"
+                }
+              ],
+              "axis_unit": "micrometer",
+              "handedness": null
+            },
+            "local_coordinate_system": {
+              "object_type": "Coordinate system",
+              "name": "Manipulator",
+              "origin": "Origin",
+              "axes": [
+                {
+                  "object_type": "Axis",
+                  "name": "X",
+                  "direction": "Positive"
+                },
+                {
+                  "object_type": "Axis",
+                  "name": "Y",
+                  "direction": "Positive"
+                },
+                {
+                  "object_type": "Axis",
+                  "name": "Z",
+                  "direction": "Positive"
+                }
+              ],
+              "axis_unit": "micrometer",
+              "handedness": null
+            },
+            "local_axis_positions": {
+              "object_type": "Translation",
+              "translation": [
+                6217.0,
+                11462.0,
+                12385.5
+              ],
+              "reference_coordinate_system": "global"
+            }
+          },
+          "probes": [
+            {
+              "object_type": "Probe config",
+              "device_name": "Probe_50720",
+              "primary_targeted_structure": {
+                "atlas": "CCFv3",
+                "name": "Substantia nigra, reticular part",
+                "acronym": "SNr",
+                "id": "381"
+              },
+              "other_targeted_structure": null,
+              "atlas_coordinate": null,
+              "coordinate_system": {
+                "object_type": "Coordinate system",
+                "name": "BREGMA_RAS",
+                "origin": "Bregma",
+                "axes": [
+                  {
+                    "object_type": "Axis",
+                    "name": "ML",
+                    "direction": "Left_to_right"
+                  },
+                  {
+                    "object_type": "Axis",
+                    "name": "AP",
+                    "direction": "Posterior_to_anterior"
+                  },
+                  {
+                    "object_type": "Axis",
+                    "name": "SI",
+                    "direction": "Inferior_to_superior"
+                  }
+                ],
+                "axis_unit": "millimeter",
+                "handedness": null
+              },
+              "local_coordinate_system": {
+                "object_type": "Coordinate system",
+                "name": "CCFv3",
+                "origin": "Bregma",
+                "axes": [
+                  {
+                    "object_type": "Axis",
+                    "name": "ML",
+                    "direction": "Left_to_right"
+                  },
+                  {
+                    "object_type": "Axis",
+                    "name": "AP",
+                    "direction": "Posterior_to_anterior"
+                  },
+                  {
+                    "object_type": "Axis",
+                    "name": "SI",
+                    "direction": "Superior_to_inferior"
+                  }
+                ],
+                "axis_unit": "micrometer",
+                "handedness": null
+              },
+              "transform": [
+                {
+                  "object_type": "Translation",
+                  "translation": [
+                    -3.6652698577982186,
+                    -2.6527624956758995,
+                    -1.5986806195786283
+                  ],
+                  "reference_coordinate_system": "global"
+                },
+                {
+                  "object_type": "Rotation",
+                  "angles": [
+                    177.79274395165368,
+                    -32.89796745636202,
+                    2.1288270657027284
+                  ],
+                  "angles_unit": "degrees",
+                  "axis_order": "xyz",
+                  "reference_coordinate_system": "global",
+                  "rotation_direction": "right_hand",
+                  "pivot": "global"
+                },
+                {
+                  "object_type": "Translation",
+                  "translation": [
+                    0.0,
+                    0.0,
+                    5.15
+                  ],
+                  "reference_coordinate_system": "global"
+                }
+              ],
+              "dye": "DiI",
+              "notes": "Target (InsertionTracking): SNr. Example insertion note."
+            }
+          ],
+          "modules": [
+            {
+              "object_type": "MIS module config",
+              "arc_angle": 15.251326100040812,
+              "module_angle": -32.94254542195407,
+              "rotation_angle": -141.0,
+              "angle_unit": "degrees",
+              "notes": null
+            }
+          ]
+        },
+        {
+          "object_type": "Ephys assembly config",
+          "device_name": "EphysAssembly_50198",
+          "manipulator": {
+            "object_type": "Manipulator config",
+            "device_name": "Manipulator_50198",
+            "coordinate_system": {
+              "object_type": "Coordinate system",
+              "name": "Manipulator",
+              "origin": "Origin",
+              "axes": [
+                {
+                  "object_type": "Axis",
+                  "name": "X",
+                  "direction": "Positive"
+                },
+                {
+                  "object_type": "Axis",
+                  "name": "Y",
+                  "direction": "Positive"
+                },
+                {
+                  "object_type": "Axis",
+                  "name": "Z",
+                  "direction": "Positive"
+                }
+              ],
+              "axis_unit": "micrometer",
+              "handedness": null
+            },
+            "local_coordinate_system": {
+              "object_type": "Coordinate system",
+              "name": "Manipulator",
+              "origin": "Origin",
+              "axes": [
+                {
+                  "object_type": "Axis",
+                  "name": "X",
+                  "direction": "Positive"
+                },
+                {
+                  "object_type": "Axis",
+                  "name": "Y",
+                  "direction": "Positive"
+                },
+                {
+                  "object_type": "Axis",
+                  "name": "Z",
+                  "direction": "Positive"
+                }
+              ],
+              "axis_unit": "micrometer",
+              "handedness": null
+            },
+            "local_axis_positions": {
+              "object_type": "Translation",
+              "translation": [
+                7749.5,
+                7199.0,
+                7279.5
+              ],
+              "reference_coordinate_system": "global"
+            }
+          },
+          "probes": [
+            {
+              "object_type": "Probe config",
+              "device_name": "Probe_50198",
+              "primary_targeted_structure": {
+                "atlas": "CCFv3",
+                "name": "Caudoputamen",
+                "acronym": "CP",
+                "id": "672"
+              },
+              "other_targeted_structure": [
+                {
+                  "atlas": "CCFv3",
+                  "name": "Mediodorsal nucleus of thalamus",
+                  "acronym": "MD",
+                  "id": "362"
+                }
+              ],
+              "atlas_coordinate": null,
+              "coordinate_system": {
+                "object_type": "Coordinate system",
+                "name": "BREGMA_RAS",
+                "origin": "Bregma",
+                "axes": [
+                  {
+                    "object_type": "Axis",
+                    "name": "ML",
+                    "direction": "Left_to_right"
+                  },
+                  {
+                    "object_type": "Axis",
+                    "name": "AP",
+                    "direction": "Posterior_to_anterior"
+                  },
+                  {
+                    "object_type": "Axis",
+                    "name": "SI",
+                    "direction": "Inferior_to_superior"
+                  }
+                ],
+                "axis_unit": "millimeter",
+                "handedness": null
+              },
+              "local_coordinate_system": {
+                "object_type": "Coordinate system",
+                "name": "CCFv3",
+                "origin": "Bregma",
+                "axes": [
+                  {
+                    "object_type": "Axis",
+                    "name": "ML",
+                    "direction": "Left_to_right"
+                  },
+                  {
+                    "object_type": "Axis",
+                    "name": "AP",
+                    "direction": "Posterior_to_anterior"
+                  },
+                  {
+                    "object_type": "Axis",
+                    "name": "SI",
+                    "direction": "Superior_to_inferior"
+                  }
+                ],
+                "axis_unit": "micrometer",
+                "handedness": null
+              },
+              "transform": [
+                {
+                  "object_type": "Translation",
+                  "translation": [
+                    -1.9036254987614694,
+                    0.4592278563868941,
+                    -1.1491112446170948
+                  ],
+                  "reference_coordinate_system": "global"
+                },
+                {
+                  "object_type": "Rotation",
+                  "angles": [
+                    177.57661815941938,
+                    -13.247538513197625,
+                    1.233731383154127
+                  ],
+                  "angles_unit": "degrees",
+                  "axis_order": "xyz",
+                  "reference_coordinate_system": "global",
+                  "rotation_direction": "right_hand",
+                  "pivot": "global"
+                },
+                {
+                  "object_type": "Translation",
+                  "translation": [
+                    0.0,
+                    0.0,
+                    2.176
+                  ],
+                  "reference_coordinate_system": "global"
+                }
+              ],
+              "dye": "DiI",
+              "notes": "Target (InsertionTracking): DMS_MD. Example insertion note."
+            }
+          ],
+          "modules": [
+            {
+              "object_type": "MIS module config",
+              "arc_angle": 16.199034199359385,
+              "module_angle": -13.285942154426602,
+              "rotation_angle": 23.0,
+              "angle_unit": "degrees",
+              "notes": null
+            }
+          ]
+        },
+        {
+          "object_type": "Ephys assembly config",
+          "device_name": "EphysAssembly_50213",
+          "manipulator": {
+            "object_type": "Manipulator config",
+            "device_name": "Manipulator_50213",
+            "coordinate_system": {
+              "object_type": "Coordinate system",
+              "name": "Manipulator",
+              "origin": "Origin",
+              "axes": [
+                {
+                  "object_type": "Axis",
+                  "name": "X",
+                  "direction": "Positive"
+                },
+                {
+                  "object_type": "Axis",
+                  "name": "Y",
+                  "direction": "Positive"
+                },
+                {
+                  "object_type": "Axis",
+                  "name": "Z",
+                  "direction": "Positive"
+                }
+              ],
+              "axis_unit": "micrometer",
+              "handedness": null
+            },
+            "local_coordinate_system": {
+              "object_type": "Coordinate system",
+              "name": "Manipulator",
+              "origin": "Origin",
+              "axes": [
+                {
+                  "object_type": "Axis",
+                  "name": "X",
+                  "direction": "Positive"
+                },
+                {
+                  "object_type": "Axis",
+                  "name": "Y",
+                  "direction": "Positive"
+                },
+                {
+                  "object_type": "Axis",
+                  "name": "Z",
+                  "direction": "Positive"
+                }
+              ],
+              "axis_unit": "micrometer",
+              "handedness": null
+            },
+            "local_axis_positions": {
+              "object_type": "Translation",
+              "translation": [
+                8578.5,
+                7518.0,
+                9379.5
+              ],
+              "reference_coordinate_system": "global"
+            }
+          },
+          "probes": [
+            {
+              "object_type": "Probe config",
+              "device_name": "Probe_50213",
+              "primary_targeted_structure": {
+                "atlas": "CCFv3",
+                "name": "Secondary motor area",
+                "acronym": "MOs",
+                "id": "993"
+              },
+              "other_targeted_structure": [
+                {
+                  "atlas": "CCFv3",
+                  "name": "Caudoputamen",
+                  "acronym": "CP",
+                  "id": "672"
+                }
+              ],
+              "atlas_coordinate": null,
+              "coordinate_system": {
+                "object_type": "Coordinate system",
+                "name": "BREGMA_RAS",
+                "origin": "Bregma",
+                "axes": [
+                  {
+                    "object_type": "Axis",
+                    "name": "ML",
+                    "direction": "Left_to_right"
+                  },
+                  {
+                    "object_type": "Axis",
+                    "name": "AP",
+                    "direction": "Posterior_to_anterior"
+                  },
+                  {
+                    "object_type": "Axis",
+                    "name": "SI",
+                    "direction": "Inferior_to_superior"
+                  }
+                ],
+                "axis_unit": "millimeter",
+                "handedness": null
+              },
+              "local_coordinate_system": {
+                "object_type": "Coordinate system",
+                "name": "CCFv3",
+                "origin": "Bregma",
+                "axes": [
+                  {
+                    "object_type": "Axis",
+                    "name": "ML",
+                    "direction": "Left_to_right"
+                  },
+                  {
+                    "object_type": "Axis",
+                    "name": "AP",
+                    "direction": "Posterior_to_anterior"
+                  },
+                  {
+                    "object_type": "Axis",
+                    "name": "SI",
+                    "direction": "Superior_to_inferior"
+                  }
+                ],
+                "axis_unit": "micrometer",
+                "handedness": null
+              },
+              "transform": [
+                {
+                  "object_type": "Translation",
+                  "translation": [
+                    -3.156472500847631,
+                    0.5242236522875103,
+                    -1.340593935525364
+                  ],
+                  "reference_coordinate_system": "global"
+                },
+                {
+                  "object_type": "Rotation",
+                  "angles": [
+                    160.5935139751297,
+                    -15.649953696713643,
+                    7.007851288587398
+                  ],
+                  "angles_unit": "degrees",
+                  "axis_order": "xyz",
+                  "reference_coordinate_system": "global",
+                  "rotation_direction": "right_hand",
+                  "pivot": "global"
+                },
+                {
+                  "object_type": "Translation",
+                  "translation": [
+                    0.0,
+                    0.0,
+                    2.881
+                  ],
+                  "reference_coordinate_system": "global"
+                }
+              ],
+              "dye": "DiI",
+              "notes": "Target (InsertionTracking): MOs_DLS. Example insertion note."
+            }
+          ],
+          "modules": [
+            {
+              "object_type": "MIS module config",
+              "arc_angle": 32.207756583444194,
+              "module_angle": -17.041889692225613,
+              "rotation_angle": -118.0,
+              "angle_unit": "degrees",
+              "notes": null
+            }
+          ]
+        },
+        {
+          "object_type": "Ephys assembly config",
+          "device_name": "EphysAssembly_46101",
+          "manipulator": {
+            "object_type": "Manipulator config",
+            "device_name": "Manipulator_46101",
+            "coordinate_system": {
+              "object_type": "Coordinate system",
+              "name": "Manipulator",
+              "origin": "Origin",
+              "axes": [
+                {
+                  "object_type": "Axis",
+                  "name": "X",
+                  "direction": "Positive"
+                },
+                {
+                  "object_type": "Axis",
+                  "name": "Y",
+                  "direction": "Positive"
+                },
+                {
+                  "object_type": "Axis",
+                  "name": "Z",
+                  "direction": "Positive"
+                }
+              ],
+              "axis_unit": "micrometer",
+              "handedness": null
+            },
+            "local_coordinate_system": {
+              "object_type": "Coordinate system",
+              "name": "Manipulator",
+              "origin": "Origin",
+              "axes": [
+                {
+                  "object_type": "Axis",
+                  "name": "X",
+                  "direction": "Positive"
+                },
+                {
+                  "object_type": "Axis",
+                  "name": "Y",
+                  "direction": "Positive"
+                },
+                {
+                  "object_type": "Axis",
+                  "name": "Z",
+                  "direction": "Positive"
+                }
+              ],
+              "axis_unit": "micrometer",
+              "handedness": null
+            },
+            "local_axis_positions": {
+              "object_type": "Translation",
+              "translation": [
+                8748.5,
+                11485.0,
+                11764.0
+              ],
+              "reference_coordinate_system": "global"
+            }
+          },
+          "probes": [
+            {
+              "object_type": "Probe config",
+              "device_name": "Probe_46101",
+              "primary_targeted_structure": {
+                "atlas": "CCFv3",
+                "name": "Cuneiform nucleus",
+                "acronym": "CUN",
+                "id": "616"
+              },
+              "other_targeted_structure": [
+                {
+                  "atlas": "CCFv3",
+                  "name": "Pedunculopontine nucleus",
+                  "acronym": "PPN",
+                  "id": "1052"
+                }
+              ],
+              "atlas_coordinate": null,
+              "coordinate_system": {
+                "object_type": "Coordinate system",
+                "name": "BREGMA_RAS",
+                "origin": "Bregma",
+                "axes": [
+                  {
+                    "object_type": "Axis",
+                    "name": "ML",
+                    "direction": "Left_to_right"
+                  },
+                  {
+                    "object_type": "Axis",
+                    "name": "AP",
+                    "direction": "Posterior_to_anterior"
+                  },
+                  {
+                    "object_type": "Axis",
+                    "name": "SI",
+                    "direction": "Inferior_to_superior"
+                  }
+                ],
+                "axis_unit": "millimeter",
+                "handedness": null
+              },
+              "local_coordinate_system": {
+                "object_type": "Coordinate system",
+                "name": "CCFv3",
+                "origin": "Bregma",
+                "axes": [
+                  {
+                    "object_type": "Axis",
+                    "name": "ML",
+                    "direction": "Left_to_right"
+                  },
+                  {
+                    "object_type": "Axis",
+                    "name": "AP",
+                    "direction": "Posterior_to_anterior"
+                  },
+                  {
+                    "object_type": "Axis",
+                    "name": "SI",
+                    "direction": "Superior_to_inferior"
+                  }
+                ],
+                "axis_unit": "micrometer",
+                "handedness": null
+              },
+              "transform": [
+                {
+                  "object_type": "Translation",
+                  "translation": [
+                    0.8544471948868355,
+                    -2.466979130154959,
+                    -0.5917602110851945
+                  ],
+                  "reference_coordinate_system": "global"
+                },
+                {
+                  "object_type": "Rotation",
+                  "angles": [
+                    159.08340859388548,
+                    28.504172705629912,
+                    -10.092376277879529
+                  ],
+                  "angles_unit": "degrees",
+                  "axis_order": "xyz",
+                  "reference_coordinate_system": "global",
+                  "rotation_direction": "right_hand",
+                  "pivot": "global"
+                },
+                {
+                  "object_type": "Translation",
+                  "translation": [
+                    0.0,
+                    0.0,
+                    5.28
+                  ],
+                  "reference_coordinate_system": "global"
+                }
+              ],
+              "dye": "DiI",
+              "notes": "Target (InsertionTracking): CnF_PPN. Example insertion note."
+            }
+          ],
+          "modules": [
+            {
+              "object_type": "MIS module config",
+              "arc_angle": 32.41892120798683,
+              "module_angle": 30.095135352818254,
+              "rotation_angle": 164.0,
+              "angle_unit": "degrees",
+              "notes": null
+            }
+          ]
+        }
+      ],
+      "connections": []
+    }
+  ],
+  "stimulus_epochs": [],
+  "manipulations": [],
+  "subject_details": null
+}

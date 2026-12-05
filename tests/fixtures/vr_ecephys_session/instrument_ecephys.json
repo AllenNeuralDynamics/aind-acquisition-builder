@@ -1,0 +1,596 @@
+{
+  "object_type": "Instrument",
+  "describedBy": "https://raw.githubusercontent.com/AllenNeuralDynamics/aind-data-schema/main/src/aind_data_schema/core/instrument.py",
+  "schema_version": "2.2.8",
+  "location": "323",
+  "instrument_id": "323_ND-EPHYS-2-VR",
+  "modification_date": "2026-11-18",
+  "modalities": [
+    {
+      "name": "Extracellular electrophysiology",
+      "abbreviation": "ecephys"
+    }
+  ],
+  "calibrations": null,
+  "coordinate_system": {
+    "object_type": "Coordinate system",
+    "name": "Ephys Rig",
+    "origin": "Bregma",
+    "axes": [
+      {
+        "object_type": "Axis",
+        "name": "ML",
+        "direction": "Left_to_right"
+      },
+      {
+        "object_type": "Axis",
+        "name": "AP",
+        "direction": "Posterior_to_anterior"
+      },
+      {
+        "object_type": "Axis",
+        "name": "SI",
+        "direction": "Superior_to_inferior"
+      }
+    ],
+    "axis_unit": "micrometer",
+    "handedness": null
+  },
+  "global_coordinate_system": {
+    "object_type": "Coordinate system",
+    "name": "Ephys Rig",
+    "origin": "Bregma",
+    "axes": [
+      {
+        "object_type": "Axis",
+        "name": "ML",
+        "direction": "Left_to_right"
+      },
+      {
+        "object_type": "Axis",
+        "name": "AP",
+        "direction": "Posterior_to_anterior"
+      },
+      {
+        "object_type": "Axis",
+        "name": "SI",
+        "direction": "Superior_to_inferior"
+      }
+    ],
+    "axis_unit": "micrometer",
+    "handedness": null
+  },
+  "temperature_control": null,
+  "notes": null,
+  "connections": [
+    {
+      "object_type": "Connection",
+      "source_device": "NI PXIe-6341",
+      "source_port": null,
+      "target_device": "RIG-PC-EXAMPLE",
+      "target_port": null,
+      "send_and_receive": false
+    },
+    {
+      "object_type": "Connection",
+      "source_device": "Neuropixels_Basestation",
+      "source_port": null,
+      "target_device": "RIG-PC-EXAMPLE",
+      "target_port": null,
+      "send_and_receive": false
+    }
+  ],
+  "components": [
+    {
+      "object_type": "Neuropixels basestation",
+      "name": "Neuropixels_Basestation",
+      "serial_number": "575",
+      "manufacturer": {
+        "name": "Interuniversity Microelectronics Center",
+        "abbreviation": "IMEC",
+        "registry": "Research Organization Registry (ROR)",
+        "registry_identifier": "02kcbn207"
+      },
+      "model": "UNKNOWN",
+      "additional_settings": null,
+      "notes": null,
+      "data_interface": "PXI",
+      "channels": [],
+      "firmware_version": null,
+      "hardware_version": null,
+      "basestation_firmware_version": "3.0226",
+      "bsc_firmware_version": "4.0233",
+      "slot": 3,
+      "ports": [
+        {
+          "object_type": "Probe port",
+          "index": 1,
+          "probes": [
+            "Probe_50720",
+            "Probe_50197",
+            "Probe_50213"
+          ]
+        },
+        {
+          "object_type": "Probe port",
+          "index": 3,
+          "probes": [
+            "Probe_50198",
+            "Probe_46101"
+          ]
+        }
+      ]
+    },
+    {
+      "object_type": "Ephys assembly",
+      "name": "EphysAssembly_50720",
+      "manipulator": {
+        "object_type": "Manipulator",
+        "name": "Manipulator_50720",
+        "serial_number": "50720",
+        "manufacturer": {
+          "name": "New Scale Technologies",
+          "abbreviation": null,
+          "registry": null,
+          "registry_identifier": null
+        },
+        "model": "New Scale Technologies",
+        "additional_settings": null,
+        "notes": null
+      },
+      "probes": [
+        {
+          "object_type": "Ephys probe",
+          "name": "Probe_50720",
+          "serial_number": "23176523231",
+          "manufacturer": {
+            "name": "Interuniversity Microelectronics Center",
+            "abbreviation": "IMEC",
+            "registry": "Research Organization Registry (ROR)",
+            "registry_identifier": "02kcbn207"
+          },
+          "model": "Neuropixels 2.0 - Single Shank",
+          "additional_settings": null,
+          "notes": null,
+          "probe_model": "Neuropixels 2.0 (Single Shank)",
+          "headstage": {
+            "object_type": "Device",
+            "name": "Headstage_50720",
+            "serial_number": "0",
+            "manufacturer": {
+              "name": "Interuniversity Microelectronics Center",
+              "abbreviation": "IMEC",
+              "registry": "Research Organization Registry (ROR)",
+              "registry_identifier": "02kcbn207"
+            },
+            "model": "NPM_HS_31",
+            "additional_settings": null,
+            "notes": null
+          }
+        }
+      ]
+    },
+    {
+      "object_type": "Ephys assembly",
+      "name": "EphysAssembly_50197",
+      "manipulator": {
+        "object_type": "Manipulator",
+        "name": "Manipulator_50197",
+        "serial_number": "50197",
+        "manufacturer": {
+          "name": "New Scale Technologies",
+          "abbreviation": null,
+          "registry": null,
+          "registry_identifier": null
+        },
+        "model": "New Scale Technologies",
+        "additional_settings": null,
+        "notes": null
+      },
+      "probes": [
+        {
+          "object_type": "Ephys probe",
+          "name": "Probe_50197",
+          "serial_number": "23207205101",
+          "manufacturer": {
+            "name": "Interuniversity Microelectronics Center",
+            "abbreviation": "IMEC",
+            "registry": "Research Organization Registry (ROR)",
+            "registry_identifier": "02kcbn207"
+          },
+          "model": "Neuropixels 2.0 Quad Base",
+          "additional_settings": null,
+          "notes": null,
+          "probe_model": "Custom",
+          "headstage": {
+            "object_type": "Device",
+            "name": "Headstage_50197",
+            "serial_number": "0",
+            "manufacturer": {
+              "name": "Interuniversity Microelectronics Center",
+              "abbreviation": "IMEC",
+              "registry": "Research Organization Registry (ROR)",
+              "registry_identifier": "02kcbn207"
+            },
+            "model": "NPM_HS_32",
+            "additional_settings": null,
+            "notes": null
+          }
+        }
+      ]
+    },
+    {
+      "object_type": "Ephys assembly",
+      "name": "EphysAssembly_50198",
+      "manipulator": {
+        "object_type": "Manipulator",
+        "name": "Manipulator_50198",
+        "serial_number": "50198",
+        "manufacturer": {
+          "name": "New Scale Technologies",
+          "abbreviation": null,
+          "registry": null,
+          "registry_identifier": null
+        },
+        "model": "New Scale Technologies",
+        "additional_settings": null,
+        "notes": null
+      },
+      "probes": [
+        {
+          "object_type": "Ephys probe",
+          "name": "Probe_50198",
+          "serial_number": "23328413102",
+          "manufacturer": {
+            "name": "Interuniversity Microelectronics Center",
+            "abbreviation": "IMEC",
+            "registry": "Research Organization Registry (ROR)",
+            "registry_identifier": "02kcbn207"
+          },
+          "model": "Neuropixels 2.0 Quad Base",
+          "additional_settings": null,
+          "notes": null,
+          "probe_model": "Custom",
+          "headstage": {
+            "object_type": "Device",
+            "name": "Headstage_50198",
+            "serial_number": "0",
+            "manufacturer": {
+              "name": "Interuniversity Microelectronics Center",
+              "abbreviation": "IMEC",
+              "registry": "Research Organization Registry (ROR)",
+              "registry_identifier": "02kcbn207"
+            },
+            "model": "NPM_HS_32",
+            "additional_settings": null,
+            "notes": null
+          }
+        }
+      ]
+    },
+    {
+      "object_type": "Ephys assembly",
+      "name": "EphysAssembly_50213",
+      "manipulator": {
+        "object_type": "Manipulator",
+        "name": "Manipulator_50213",
+        "serial_number": "50213",
+        "manufacturer": {
+          "name": "New Scale Technologies",
+          "abbreviation": null,
+          "registry": null,
+          "registry_identifier": null
+        },
+        "model": "New Scale Technologies",
+        "additional_settings": null,
+        "notes": null
+      },
+      "probes": [
+        {
+          "object_type": "Ephys probe",
+          "name": "Probe_50213",
+          "serial_number": "23328424102",
+          "manufacturer": {
+            "name": "Interuniversity Microelectronics Center",
+            "abbreviation": "IMEC",
+            "registry": "Research Organization Registry (ROR)",
+            "registry_identifier": "02kcbn207"
+          },
+          "model": "Neuropixels 2.0 Quad Base",
+          "additional_settings": null,
+          "notes": null,
+          "probe_model": "Custom",
+          "headstage": {
+            "object_type": "Device",
+            "name": "Headstage_50213",
+            "serial_number": "0",
+            "manufacturer": {
+              "name": "Interuniversity Microelectronics Center",
+              "abbreviation": "IMEC",
+              "registry": "Research Organization Registry (ROR)",
+              "registry_identifier": "02kcbn207"
+            },
+            "model": "NPM_HS_32",
+            "additional_settings": null,
+            "notes": null
+          }
+        }
+      ]
+    },
+    {
+      "object_type": "Ephys assembly",
+      "name": "EphysAssembly_46101",
+      "manipulator": {
+        "object_type": "Manipulator",
+        "name": "Manipulator_46101",
+        "serial_number": "46101",
+        "manufacturer": {
+          "name": "New Scale Technologies",
+          "abbreviation": null,
+          "registry": null,
+          "registry_identifier": null
+        },
+        "model": "New Scale Technologies",
+        "additional_settings": null,
+        "notes": null
+      },
+      "probes": [
+        {
+          "object_type": "Ephys probe",
+          "name": "Probe_46101",
+          "serial_number": "23328413401",
+          "manufacturer": {
+            "name": "Interuniversity Microelectronics Center",
+            "abbreviation": "IMEC",
+            "registry": "Research Organization Registry (ROR)",
+            "registry_identifier": "02kcbn207"
+          },
+          "model": "Neuropixels 2.0 Quad Base",
+          "additional_settings": null,
+          "notes": null,
+          "probe_model": "Custom",
+          "headstage": {
+            "object_type": "Device",
+            "name": "Headstage_46101",
+            "serial_number": "0",
+            "manufacturer": {
+              "name": "Interuniversity Microelectronics Center",
+              "abbreviation": "IMEC",
+              "registry": "Research Organization Registry (ROR)",
+              "registry_identifier": "02kcbn207"
+            },
+            "model": "NPM_HS_32",
+            "additional_settings": null,
+            "notes": null
+          }
+        }
+      ]
+    },
+    {
+      "object_type": "Camera assembly",
+      "relative_position": [
+        "Superior"
+      ],
+      "coordinate_system": null,
+      "local_coordinate_system": null,
+      "transform": null,
+      "name": "stick_microscope_20516338",
+      "target": "Brain",
+      "camera": {
+        "object_type": "Camera",
+        "name": "stick_microscope_20516338_camera",
+        "serial_number": "20516338",
+        "manufacturer": {
+          "name": "Teledyne FLIR",
+          "abbreviation": "FLIR",
+          "registry": "Research Organization Registry (ROR)",
+          "registry_identifier": "01j1gwp17"
+        },
+        "model": "Blackfly S BFS-U3-120S4C",
+        "additional_settings": null,
+        "notes": null,
+        "detector_type": "Camera",
+        "data_interface": "USB",
+        "cooling": "No cooling",
+        "frame_rate": null,
+        "frame_rate_unit": null,
+        "immersion": null,
+        "chroma": "Color",
+        "sensor_width": null,
+        "sensor_height": null,
+        "size_unit": "pixel",
+        "sensor_format": null,
+        "sensor_format_unit": null,
+        "bit_depth": null,
+        "bin_mode": "No binning",
+        "bin_width": null,
+        "bin_height": null,
+        "bin_unit": "pixel",
+        "gain": null,
+        "crop_offset_x": null,
+        "crop_offset_y": null,
+        "crop_width": null,
+        "crop_height": null,
+        "crop_unit": "pixel",
+        "recording_software": null,
+        "driver": null,
+        "driver_version": null
+      },
+      "lens": {
+        "object_type": "Lens",
+        "name": "stick_microscope_20516338_lens",
+        "serial_number": null,
+        "manufacturer": {
+          "name": "Infinity Photo-Optical",
+          "abbreviation": null,
+          "registry": null,
+          "registry_identifier": null
+        },
+        "model": null,
+        "additional_settings": null,
+        "notes": null
+      },
+      "filter": null
+    },
+    {
+      "object_type": "Camera assembly",
+      "relative_position": [
+        "Superior"
+      ],
+      "coordinate_system": null,
+      "local_coordinate_system": null,
+      "transform": null,
+      "name": "stick_microscope_22437106",
+      "target": "Brain",
+      "camera": {
+        "object_type": "Camera",
+        "name": "stick_microscope_22437106_camera",
+        "serial_number": "22437106",
+        "manufacturer": {
+          "name": "Teledyne FLIR",
+          "abbreviation": "FLIR",
+          "registry": "Research Organization Registry (ROR)",
+          "registry_identifier": "01j1gwp17"
+        },
+        "model": "Blackfly S BFS-U3-120S4C",
+        "additional_settings": null,
+        "notes": null,
+        "detector_type": "Camera",
+        "data_interface": "USB",
+        "cooling": "No cooling",
+        "frame_rate": null,
+        "frame_rate_unit": null,
+        "immersion": null,
+        "chroma": "Color",
+        "sensor_width": null,
+        "sensor_height": null,
+        "size_unit": "pixel",
+        "sensor_format": null,
+        "sensor_format_unit": null,
+        "bit_depth": null,
+        "bin_mode": "No binning",
+        "bin_width": null,
+        "bin_height": null,
+        "bin_unit": "pixel",
+        "gain": null,
+        "crop_offset_x": null,
+        "crop_offset_y": null,
+        "crop_width": null,
+        "crop_height": null,
+        "crop_unit": "pixel",
+        "recording_software": null,
+        "driver": null,
+        "driver_version": null
+      },
+      "lens": {
+        "object_type": "Lens",
+        "name": "stick_microscope_22437106_lens",
+        "serial_number": null,
+        "manufacturer": {
+          "name": "Infinity Photo-Optical",
+          "abbreviation": null,
+          "registry": null,
+          "registry_identifier": null
+        },
+        "model": null,
+        "additional_settings": null,
+        "notes": null
+      },
+      "filter": null
+    },
+    {
+      "object_type": "Camera assembly",
+      "relative_position": [
+        "Superior"
+      ],
+      "coordinate_system": null,
+      "local_coordinate_system": null,
+      "transform": null,
+      "name": "stick_microscope_22437107",
+      "target": "Brain",
+      "camera": {
+        "object_type": "Camera",
+        "name": "stick_microscope_22437107_camera",
+        "serial_number": "22437107",
+        "manufacturer": {
+          "name": "Teledyne FLIR",
+          "abbreviation": "FLIR",
+          "registry": "Research Organization Registry (ROR)",
+          "registry_identifier": "01j1gwp17"
+        },
+        "model": "Blackfly S BFS-U3-120S4C",
+        "additional_settings": null,
+        "notes": null,
+        "detector_type": "Camera",
+        "data_interface": "USB",
+        "cooling": "No cooling",
+        "frame_rate": null,
+        "frame_rate_unit": null,
+        "immersion": null,
+        "chroma": "Color",
+        "sensor_width": null,
+        "sensor_height": null,
+        "size_unit": "pixel",
+        "sensor_format": null,
+        "sensor_format_unit": null,
+        "bit_depth": null,
+        "bin_mode": "No binning",
+        "bin_width": null,
+        "bin_height": null,
+        "bin_unit": "pixel",
+        "gain": null,
+        "crop_offset_x": null,
+        "crop_offset_y": null,
+        "crop_width": null,
+        "crop_height": null,
+        "crop_unit": "pixel",
+        "recording_software": null,
+        "driver": null,
+        "driver_version": null
+      },
+      "lens": {
+        "object_type": "Lens",
+        "name": "stick_microscope_22437107_lens",
+        "serial_number": null,
+        "manufacturer": {
+          "name": "Infinity Photo-Optical",
+          "abbreviation": null,
+          "registry": null,
+          "registry_identifier": null
+        },
+        "model": null,
+        "additional_settings": null,
+        "notes": null
+      },
+      "filter": null
+    },
+    {
+      "object_type": "Computer",
+      "name": "RIG-PC-EXAMPLE",
+      "serial_number": null,
+      "manufacturer": null,
+      "model": null,
+      "additional_settings": null,
+      "notes": null,
+      "operating_system": "Windows 10"
+    },
+    {
+      "object_type": "DAQ device",
+      "name": "NI PXIe-6341",
+      "serial_number": "01E2B055",
+      "manufacturer": {
+        "name": "National Instruments",
+        "abbreviation": null,
+        "registry": "Research Organization Registry (ROR)",
+        "registry_identifier": "026exqw73"
+      },
+      "model": "NI PXIe-6341",
+      "additional_settings": null,
+      "notes": null,
+      "data_interface": "PXI",
+      "channels": [],
+      "firmware_version": null,
+      "hardware_version": null
+    }
+  ]
+}

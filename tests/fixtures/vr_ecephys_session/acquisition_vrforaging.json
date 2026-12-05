@@ -1,0 +1,379 @@
+{
+   "object_type": "Acquisition",
+   "describedBy": "https://raw.githubusercontent.com/AllenNeuralDynamics/aind-data-schema/main/src/aind_data_schema/core/acquisition.py",
+   "schema_version": "2.5.4",
+   "protocol_id": null,
+   "subject_id": "867423",
+   "specimen_id": null,
+   "acquisition_start_time": "2026-11-18T23:25:08.964060Z",
+   "acquisition_start_tz": 0,
+   "acquisition_end_time": "2026-11-19T01:37:50.490248Z",
+   "experimenters": [
+      "blair.example",
+      "casey.example"
+   ],
+   "ethics_review_id": null,
+   "instrument_id": "ND_Ephys.2-Beh",
+   "acquisition_type": "AindVrForaging",
+   "notes": null,
+   "coordinate_system": null,
+   "global_coordinate_system": null,
+   "calibrations": [
+      {
+         "object_type": "Volume calibration",
+         "device_name": "water_valve_solenoid",
+         "protocol_id": null,
+         "calibration_date": "2026-09-15T22:53:04.561742Z",
+         "description": "Volume measured for various solenoid opening times",
+         "measured_at": null,
+         "input": [
+            0.025,
+            0.05,
+            0.075,
+            0.1,
+            0.125,
+            0.15
+         ],
+         "input_unit": "second",
+         "repeats": null,
+         "output": [
+            0.00395,
+            0.0066,
+            0.0096,
+            0.013349999999999999,
+            0.0169,
+            0.02105
+         ],
+         "output_unit": "milliliter",
+         "fit": {
+            "object_type": "Calibration fit",
+            "fit_type": "linear",
+            "fit_parameters": {
+               "date": "2026-09-15T22:53:04.561742Z",
+               "measurements": [
+                  {
+                     "valve_open_interval": 0.5,
+                     "valve_open_time": 0.025,
+                     "water_weight": [
+                        0.79
+                     ],
+                     "repeat_count": 200
+                  },
+                  {
+                     "valve_open_interval": 0.5,
+                     "valve_open_time": 0.05,
+                     "water_weight": [
+                        1.32
+                     ],
+                     "repeat_count": 200
+                  },
+                  {
+                     "valve_open_interval": 0.5,
+                     "valve_open_time": 0.075,
+                     "water_weight": [
+                        1.92
+                     ],
+                     "repeat_count": 200
+                  },
+                  {
+                     "valve_open_interval": 0.5,
+                     "valve_open_time": 0.1,
+                     "water_weight": [
+                        2.67
+                     ],
+                     "repeat_count": 200
+                  },
+                  {
+                     "valve_open_interval": 0.5,
+                     "valve_open_time": 0.125,
+                     "water_weight": [
+                        3.38
+                     ],
+                     "repeat_count": 200
+                  },
+                  {
+                     "valve_open_interval": 0.5,
+                     "valve_open_time": 0.15,
+                     "water_weight": [
+                        4.21
+                     ],
+                     "repeat_count": 200
+                  }
+               ],
+               "interval_average": {
+                  "0.025": 0.00395,
+                  "0.05": 0.0066,
+                  "0.075": 0.0096,
+                  "0.1": 0.013349999999999999,
+                  "0.125": 0.0169,
+                  "0.15": 0.02105
+               },
+               "slope": 0.13731428571428572,
+               "offset": -0.0001066666666666681,
+               "r2": 0.9943194298996194,
+               "valid_domain": [
+                  0.025,
+                  0.05,
+                  0.075,
+                  0.1,
+                  0.125,
+                  0.15
+               ]
+            }
+         },
+         "notes": null
+      }
+   ],
+   "maintenance": [],
+   "data_streams": [
+      {
+         "object_type": "Data stream",
+         "stream_start_time": "2026-11-19T00:30:14.100531Z",
+         "stream_end_time": "2026-11-19T01:36:21.883904Z",
+         "modalities": [
+            {
+               "name": "Behavior videos",
+               "abbreviation": "behavior-videos"
+            },
+            {
+               "name": "Behavior",
+               "abbreviation": "behavior"
+            }
+         ],
+         "code": [
+            {
+               "object_type": "Code",
+               "url": "https://github.com/AllenNeuralDynamics/Aind.Behavior.VrForaging",
+               "name": "Aind.Behavior.VrForaging",
+               "version": "1.3.4",
+               "commit_hash": "095342848efef7f0fc138d741acb5b45242dcc8d",
+               "container": null,
+               "run_script": "C:\\git\\Aind.Experiment.VrForaging\\Aind.Behavior.VrForaging\\src\\main.bonsai",
+               "language": "Bonsai",
+               "language_version": "2.9.1",
+               "input_data": null,
+               "parameters": null,
+               "core_dependency": null
+            },
+            {
+               "object_type": "Code",
+               "url": "https://github.com/AllenNeuralDynamics/Aind.Behavior.VrForaging",
+               "name": "aind-behavior-vr-foraging",
+               "version": "1.3.4",
+               "commit_hash": "095342848efef7f0fc138d741acb5b45242dcc8d",
+               "container": null,
+               "run_script": null,
+               "language": "Python",
+               "language_version": "3.13.5",
+               "input_data": null,
+               "parameters": null,
+               "core_dependency": null
+            }
+         ],
+         "notes": "recording",
+         "active_devices": [
+            "FaceCamera",
+            "SideCamera",
+            "FrontCamera",
+            "harp_behavior",
+            "harp_olfactometer",
+            "harp_lickometer",
+            "harp_clock_generator",
+            "harp_treadmill",
+            "harp_environment_sensor",
+            "manipulator"
+         ],
+         "configurations": [
+            {
+               "object_type": "Detector config",
+               "device_name": "FaceCamera",
+               "exposure_time": 1000.0,
+               "exposure_time_unit": "microsecond",
+               "trigger_type": "External",
+               "compression": {
+                  "object_type": "Code",
+                  "url": "https://ffmpeg.org/",
+                  "name": "FFMPEG",
+                  "version": null,
+                  "commit_hash": null,
+                  "container": null,
+                  "run_script": null,
+                  "language": null,
+                  "language_version": null,
+                  "input_data": null,
+                  "parameters": {
+                     "video_writer_type": "FFMPEG",
+                     "frame_rate": 120,
+                     "container_extension": "mp4",
+                     "output_arguments": "-vf \"scale=out_color_matrix=bt709:out_range=full,format=bgr24,scale=out_range=full\" -c:v h264_nvenc -pix_fmt yuv420p -color_range full -colorspace bt709 -color_trc linear -tune hq -preset p4 -rc vbr -cq 12 -b:v 0M -metadata author=\"Allen Institute for Neural Dynamics\" -maxrate 700M -bufsize 350M",
+                     "input_arguments": "-colorspace bt709 -color_primaries bt709 -color_range full -color_trc linear"
+                  },
+                  "core_dependency": null
+               },
+               "crop_offset_x": null,
+               "crop_offset_y": null,
+               "crop_width": null,
+               "crop_height": null,
+               "crop_unit": "pixel"
+            },
+            {
+               "object_type": "Detector config",
+               "device_name": "SideCamera",
+               "exposure_time": 1000.0,
+               "exposure_time_unit": "microsecond",
+               "trigger_type": "External",
+               "compression": {
+                  "object_type": "Code",
+                  "url": "https://ffmpeg.org/",
+                  "name": "FFMPEG",
+                  "version": null,
+                  "commit_hash": null,
+                  "container": null,
+                  "run_script": null,
+                  "language": null,
+                  "language_version": null,
+                  "input_data": null,
+                  "parameters": {
+                     "video_writer_type": "FFMPEG",
+                     "frame_rate": 120,
+                     "container_extension": "mp4",
+                     "output_arguments": "-vf \"scale=out_color_matrix=bt709:out_range=full,format=bgr24,scale=out_range=full\" -c:v h264_nvenc -pix_fmt yuv420p -color_range full -colorspace bt709 -color_trc linear -tune hq -preset p4 -rc vbr -cq 12 -b:v 0M -metadata author=\"Allen Institute for Neural Dynamics\" -maxrate 700M -bufsize 350M",
+                     "input_arguments": "-colorspace bt709 -color_primaries bt709 -color_range full -color_trc linear"
+                  },
+                  "core_dependency": null
+               },
+               "crop_offset_x": null,
+               "crop_offset_y": null,
+               "crop_width": null,
+               "crop_height": null,
+               "crop_unit": "pixel"
+            },
+            {
+               "object_type": "Detector config",
+               "device_name": "FrontCamera",
+               "exposure_time": 1000.0,
+               "exposure_time_unit": "microsecond",
+               "trigger_type": "External",
+               "compression": {
+                  "object_type": "Code",
+                  "url": "https://ffmpeg.org/",
+                  "name": "FFMPEG",
+                  "version": null,
+                  "commit_hash": null,
+                  "container": null,
+                  "run_script": null,
+                  "language": null,
+                  "language_version": null,
+                  "input_data": null,
+                  "parameters": {
+                     "video_writer_type": "FFMPEG",
+                     "frame_rate": 120,
+                     "container_extension": "mp4",
+                     "output_arguments": "-vf \"scale=out_color_matrix=bt709:out_range=full,format=bgr24,scale=out_range=full\" -c:v h264_nvenc -pix_fmt yuv420p -color_range full -colorspace bt709 -color_trc linear -tune hq -preset p4 -rc vbr -cq 12 -b:v 0M -metadata author=\"Allen Institute for Neural Dynamics\" -maxrate 700M -bufsize 350M",
+                     "input_arguments": "-colorspace bt709 -color_primaries bt709 -color_range full -color_trc linear"
+                  },
+                  "core_dependency": null
+               },
+               "crop_offset_x": null,
+               "crop_offset_y": null,
+               "crop_width": null,
+               "crop_height": null,
+               "crop_unit": "pixel"
+            }
+         ],
+         "connections": []
+      }
+   ],
+   "stimulus_epochs": [
+      {
+         "object_type": "Stimulus epoch",
+         "stimulus_start_time": "2026-11-19T00:30:14.100531Z",
+         "stimulus_end_time": "2026-11-19T01:36:21.883904Z",
+         "stimulus_name": "AindVrForaging",
+         "code": {
+            "object_type": "Code",
+            "url": "https://github.com/AllenNeuralDynamics/Aind.Behavior.VrForaging",
+            "name": "Aind.Behavior.VrForaging",
+            "version": "1.3.4",
+            "commit_hash": "095342848efef7f0fc138d741acb5b45242dcc8d",
+            "container": null,
+            "run_script": "C:\\git\\Aind.Experiment.VrForaging\\Aind.Behavior.VrForaging\\src\\main.bonsai",
+            "language": "Bonsai",
+            "language_version": "2.9.1",
+            "input_data": null,
+            "parameters": {
+               "task_logic": "./Behavior/Logs/tasklogic_input.json",
+               "rig": "./Behavior/Logs/rig_input.json",
+               "session": "./Behavior/Logs/session_input.json"
+            },
+            "core_dependency": null
+         },
+         "stimulus_modalities": [
+            "Auditory",
+            "Visual",
+            "Virtual reality",
+            "Wheel friction",
+            "Olfactory"
+         ],
+         "performance_metrics": null,
+         "notes": null,
+         "active_devices": [
+            "speaker"
+         ],
+         "configurations": [
+            {
+               "object_type": "Speaker config",
+               "device_name": "speaker",
+               "volume": 60.0,
+               "volume_unit": "decibels"
+            },
+            {
+               "object_type": "Mouse platform config",
+               "device_name": "wheel",
+               "objects_in_arena": null,
+               "active_control": true
+            },
+            {
+               "object_type": "Olfactometer config",
+               "device_name": "harp_olfactometer",
+               "channel_configs": [
+                  {
+                     "object_type": "Olfactometer channel info",
+                     "channel_index": 0,
+                     "odorant": "ethyl butyrate",
+                     "dilution": "5.0",
+                     "dilution_unit": "% v/v"
+                  },
+                  {
+                     "object_type": "Olfactometer channel info",
+                     "channel_index": 1,
+                     "odorant": "1-pentanol",
+                     "dilution": "5.0",
+                     "dilution_unit": "% v/v"
+                  },
+                  {
+                     "object_type": "Olfactometer channel info",
+                     "channel_index": 2,
+                     "odorant": "alpha-pinene",
+                     "dilution": "5.0",
+                     "dilution_unit": "% v/v"
+                  }
+               ]
+            }
+         ],
+         "training_protocol_name": null,
+         "curriculum_status": "deterministic_set6_DS_x5_capped_blrev_sb85_jit12_wrap_wN0.5-D1-S1"
+      }
+   ],
+   "manipulations": [],
+   "subject_details": {
+      "object_type": "Acquisition subject details",
+      "animal_weight_prior": null,
+      "animal_weight_post": null,
+      "weight_unit": "gram",
+      "anaesthesia": null,
+      "mouse_platform_name": "wheel",
+      "reward_consumed_total": "0.655",
+      "reward_consumed_unit": "milliliter"
+   }
+}

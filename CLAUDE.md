@@ -4,52 +4,68 @@ Guidance for Claude Code when working in this repo.
 
 ## What this package does
 
-`aind-acquisition-builder` merges per-rig metadata into a single
-aind-data-schema `Acquisition` document.
+`aind-acquisition-builder` assembles one session's aind-data-schema v2
+`acquisition.json` / `instrument.json` from what each source wrote, and checks
+the result the way the transfer service will.
 
-In a multi-modal session (e.g. ephys + behavior), each acquisition computer
-writes a `SessionPartial` JSON file to a shared session directory on the NAS.
-A small downstream step calls `merge_acquisition` to combine them into the
-final `acquisition.json`.
+The transfer service's `gather_preliminary_metadata` task (aind-metadata-mapper
+`GatherMetadataJob`) uses an exact `acquisition.json` / `instrument.json` from
+`metadata_dir` as-is; otherwise it folds every `acquisition*.json` /
+`instrument*.json` there with aind-data-schema's `+`. `+` refuses differing
+location, coordinate system, acquisition type, subject or specimen, and joins
+differing instrument ids into `"<a>_<b>"`. Sources that each describe their own
+side of a rig (e.g. the VR-foraging software and the ephys generator) therefore
+need harmonizing before gather will accept them. This package does that.
 
-The companion modality-specific packages produce the `DataStream`s consumed
-here:
+Companion generators produce the documents consumed here:
 
-- `aind-bwcd-ephys-metadata-generation.generate_ecephys_stream()` → ecephys
-  `DataStream` from Open Ephys data
-- `aind-behavior-video-metadata.build_behavior_video_stream()` → behavior
-  video `DataStream` from camera recordings
+- `aind-bwcd-ephys-metadata-generation` → ecephys acquisition/instrument from
+  Open Ephys data
+- `aind-behavior-video-metadata` → behavior-video `DataStream`
+- rig software (VR foraging, dynamic foraging) → its own v2 files, or v1
+  `session.json` / `rig.json`
 
 ## Architecture
 
-`src/` layout, Python ≥3.10, hatchling build, mypy strict.
+`src/` layout, Python ≥3.12, hatchling build, mypy strict.
 
-- `models.py` — `SessionPartial` pydantic model (one rig's contribution)
-- `merge.py` — `merge_acquisition(partials, *, acquisition_type) -> Acquisition`
-- `io.py` — `read_partials(dir)`, `write_acquisition(dir, acq)`; convention is
-  `partial_*.json` files in the session directory, output is `acquisition.json`
+- `contributions.py` — `Contribution(source, acquisition, instrument)`, one
+  source's pair under the gather names `acquisition_<source>.json` /
+  `instrument_<source>.json` (bare names when `source == ""`).
+  `read_contributions(dir)` / `write_contributions(dir, ...)`. v2 files from an
+  older 2.x minor version are revalidated against the installed schema; v1
+  `session.json` / `rig.json` are upgraded with `upgrade_v1` (the `upgrade`
+  extra, aind-metadata-upgrader). A folder mixing v1 and v2 is refused.
+- `session.py` — `harmonize(contributions, SessionSettings)` sets instrument_id,
+  acquisition_type, the instrument global_coordinate_system, location,
+  modification_date, temperature_control and experimenters everywhere, and
+  returns one line per replaced value. A field `+` cannot reconcile that differs
+  with no setting raises. `normalize_experimenters` turns `first.last` logins
+  into names and dedupes.
+- `merge.py` — `merge_acquisitions` / `merge_instruments` fold with `+` as
+  gather does. `merge_instruments(..., connections=, drop_components=)` adds
+  connections spanning sources (they only validate once both sides are in one
+  instrument) and drops components with every connection touching them.
+  Differing definitions of one component name raise (`+` would silently keep
+  the first), except Harp clock generators. `merge_session` does both.
+  `merge_acquisition(partials, *, acquisition_type)` is the older
+  `SessionPartial` merge, which builds a fresh Acquisition and drops
+  calibrations, epochs and subject_details.
+- `gather.py` — `check_gather(metadata_dir)` reproduces gather's file choice
+  and fold, requires an acquisition_type, runs `Metadata`'s
+  instrument/acquisition cross-validators, and flags v1 files gather ignores.
+  It does not reproduce the instrument-service lookup or the registered mappers.
+- `models.py` — `SessionPartial`, one rig's stream-only contribution.
+- `io.py` — partials (`partial_*.json`), `write_acquisition`, `write_instrument`.
+- `metadata.py` — carries rig-written files, including per-source
+  contribution files, into the session's `metadata-dir/`.
+- CLI: `push`, `merge` (partials), `combine` (harmonize, then write split
+  per-source files or merged `acquisition.json` / `instrument.json`), `check`.
 
-### Merge semantics
-
-When combining partials, `merge_acquisition`:
-
-- **Asserts** `subject_id` and `instrument_id` match across all partials
-  (raises `ValueError` on mismatch — these are not reconcilable silently)
-- **Concatenates** `data_streams`
-- **Unions** `experimenters`, preserving first-seen order and deduping
-- Sets `acquisition_start_time` / `acquisition_end_time` to min / max across
-  all streams
-- Concatenates per-partial `notes` with `[<source_hostname>]` prefixes
-- Takes the first non-empty `specimen_id`
-- Caller specifies `acquisition_type` explicitly — one rig should not label
-  the whole session
-
-### What `SessionPartial` intentionally does *not* contain
-
-- `acquisition_type` — set by the merger, not by any single rig
-- `acquisition_start_time` / `_end_time` — derived from `data_streams`
-- Calibrations, stimulus_epochs, manipulations, subject_details — not modelled
-  yet; add when there's a concrete need
+Two output modes. Split files keep each source's document recognizable, and
+gather merges them. Merged files are required when the instrument needs
+connections between components from different sources, since no single
+source's instrument can hold those.
 
 ## Working with aind-data-schema
 
@@ -97,7 +113,10 @@ during development; the pre-commit script uses the venv copies.
   `push` couples copy and partial, and `merge` only combines partials that
   already exist.
 - Subject details, calibrations, stimulus_epochs in `SessionPartial` — add
-  on demand.
+  on demand; `Contribution` already carries full documents.
+- Rig facts (instrument-id pattern, sync-line connections, components to drop)
+  are supplied by the caller of `merge_instruments`; they belong in rig
+  profiles so `combine` can apply them.
 
 ## Conventions
 

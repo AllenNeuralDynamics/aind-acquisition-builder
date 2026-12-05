@@ -16,7 +16,7 @@ readme = "README.md"
 version = "0.1.0"
 
 dependencies = [
-    "aind-data-schema>=2.7.1",
+    "aind-data-schema>=2.9.2",
     "tyro>=1.0.15",
 ]
 
@@ -26,6 +26,9 @@ ecephys = ["aind-bwcd-ephys-metadata-generation"]
 all = [
     "aind-behavior-video-metadata",
     "aind-bwcd-ephys-metadata-generation",
+]
+upgrade = [
+    "aind-metadata-upgrader>=0.17",
 ]
 
 [project.scripts]
@@ -57,7 +60,7 @@ mccabe = { max-complexity = 14 }
 pydocstyle = { convention = "numpy" }
 
 [tool.codespell]
-skip = ".git,*.pdf,*.svg,./docs/build,uv.lock,scratch"
+skip = ".git,*.pdf,*.svg,./docs/build,uv.lock,scratch,./tests/fixtures"
 
 [tool.pytest.ini_options]
 addopts = "--strict-markers --tb=short --cov=src --cov-report=term-missing --cov-fail-under=0"

@@ -80,6 +80,25 @@ acquisition-builder push --profile ephys_rig323.toml --subject 786867 --recordin
 acquisition-builder merge //vast/bwcd/staging/ecephys_786867_2026-07-08_10-12-00 --acquisition-type "Ephys + Behavior"
 ```
 
+### Combining sources' own acquisition/instrument files
+
+When each source writes full v2 documents (`acquisition_<source>.json` /
+`instrument_<source>.json`, the names the transfer service's gather step
+merges), or v1 `session.json` / `rig.json`, `combine` makes their key fields
+agree and prints every value it replaced. `check` then reports what the gather
+step will make of the folder:
+
+```bash
+acquisition-builder combine --metadata-dir SESSION/metadata-dir --out OUT \
+    --instrument-id 323_ND-EPHYS-2-VR_20261118 --acquisition-type AindVrForaging \
+    --coordinate-system-from ecephys --location 323 [--output merged]
+acquisition-builder check --metadata-dir OUT
+```
+
+Reading v1 files needs the `upgrade` extra. Connections between components from
+different sources can only be added in merged output, through
+`merge_instruments(..., connections=...)` in Python.
+
 ## Development
 
 Please test your changes using the full linting and testing suite:
