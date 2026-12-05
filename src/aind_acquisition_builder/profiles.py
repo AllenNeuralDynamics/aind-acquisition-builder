@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import tomllib
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
@@ -71,8 +72,15 @@ RigProfile = BehaviorProfile | EcephysProfile
 
 def load_profile(path: Path | str) -> RigProfile:
     """Load a behavior or ecephys rig profile from TOML."""
-    path = Path(path)
-    data = tomllib.loads(path.read_text())
+    return parse_profile(tomllib.loads(Path(path).read_text()))
+
+
+def parse_profile(data: Mapping[str, Any]) -> RigProfile:
+    """Build a rig profile from already-parsed fields, as :func:`load_profile` reads them from TOML.
+
+    Lets a caller assemble one profile from several sources, e.g. shared rig settings plus a machine's local paths.
+    """
+    data = dict(data)
     modality = _required_str(data, "modality")
     stage = _required_path(data, "stage")
     instrument_id = _required_str(data, "instrument_id")

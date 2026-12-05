@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from aind_acquisition_builder.profiles import BehaviorProfile, EcephysProfile, load_profile
+from aind_acquisition_builder.profiles import BehaviorProfile, EcephysProfile, load_profile, parse_profile
 from aind_acquisition_builder.push import infer_start_time, push_recording
 
 
@@ -24,6 +24,21 @@ parser = "justframes"
         assert isinstance(profile, BehaviorProfile)
         assert profile.stage == Path("\\\\vast\\bwcd\\staging")
         assert profile.source_root == Path("D:/behavior")
+
+    def test_parse_profile_accepts_fields_assembled_in_memory(self):
+        profile = parse_profile(
+            {
+                "modality": "ecephys",
+                "stage": "S:/stage",
+                "instrument_id": "323_EPHYS2-VR_20261204",
+                "rig_config": "C:/metadata/rig_config.json",
+                "source_roots": [{"name": "recording_drive_d", "path": "D:/ecephys"}],
+            }
+        )
+
+        assert isinstance(profile, EcephysProfile)
+        assert profile.instrument_id == "323_EPHYS2-VR_20261204"
+        assert [(root.name, root.root) for root in profile.source_roots] == [("recording_drive_d", Path("D:/ecephys"))]
 
     def test_load_ecephys_profile(self, tmp_path):
         profile_path = tmp_path / "ecephys.toml"
