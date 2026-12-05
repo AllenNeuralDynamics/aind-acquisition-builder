@@ -2,8 +2,10 @@
 
 from pathlib import Path
 
+import pytest
+
 from aind_acquisition_builder.profiles import BehaviorProfile, EcephysProfile, load_profile, parse_profile
-from aind_acquisition_builder.push import infer_start_time, push_recording
+from aind_acquisition_builder.push import infer_start_time, push_recording, transfer_recording
 
 
 class TestLoadProfile:
@@ -99,3 +101,47 @@ class TestPushDryRun:
         assert result.session_dir == stage / "ecephys_786867_2026-07-08_10-12-00"
         assert "behavior video recordings" in result.plan_text
         assert not stage.exists()
+
+
+class TestTransferOnly:
+    @staticmethod
+    def _behavior_profile(tmp_path: Path) -> BehaviorProfile:
+        return BehaviorProfile(stage=tmp_path / "stage", source_root=tmp_path / "source")
+
+    def test_profiles_load_without_metadata_fields(self, tmp_path):
+        profile = parse_profile(
+            {"modality": "ecephys", "stage": "S:/stage", "source_roots": [{"name": "d", "path": "D:/ecephys"}]}
+        )
+
+        assert isinstance(profile, EcephysProfile)
+        assert profile.instrument_id is None
+        assert profile.rig_config is None
+
+    def test_transfer_copies_and_writes_no_metadata(self, tmp_path):
+        recording = "786867_2026-07-08_10-12-00"
+        (tmp_path / "source" / recording / "behavior").mkdir(parents=True)
+        copied: list[object] = []
+
+        class Copier:
+            def copy_plan(self, plan: object) -> None:
+                copied.append(plan)
+
+        result = transfer_recording(
+            self._behavior_profile(tmp_path), subject_id="786867", recording=recording, copier=Copier()
+        )
+
+        assert copied == [result.plan]
+        assert result.partial_path is None
+        assert result.session_dir.is_dir()
+        assert list(result.session_dir.glob("partial_*.json")) == []
+
+    def test_generating_metadata_without_instrument_id_says_what_is_missing(self, tmp_path):
+        recording = "786867_2026-07-08_10-12-00"
+        (tmp_path / "source" / recording / "behavior").mkdir(parents=True)
+
+        class Copier:
+            def copy_plan(self, plan: object) -> None:
+                pass
+
+        with pytest.raises(ValueError, match="requires instrument_id"):
+            push_recording(self._behavior_profile(tmp_path), subject_id="786867", recording=recording, copier=Copier())

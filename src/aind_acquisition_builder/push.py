@@ -119,7 +119,7 @@ def build_transfer_plan(profile: RigProfile, *, recording: str, session_dir: Pat
     )
 
 
-def push_recording(
+def transfer_recording(
     profile: RigProfile,
     *,
     subject_id: str,
@@ -128,10 +128,9 @@ def push_recording(
     peer_lead_minutes: float | None = None,
     peer_lag_minutes: float | None = None,
     dry_run: bool = False,
-    insertions: Path | None = None,
     copier: _PlanCopier | None = None,
 ) -> PushResult:
-    """Resolve, transfer, generate metadata, and write one rig partial."""
+    """Resolve the shared session folder and copy one rig's recording into it, generating no metadata."""
     source_timezone = ZoneInfo(profile.source_timezone)
     resolved_start_time = parse_start_time(
         start_time, recording=recording, subject_id=subject_id, source_timezone=source_timezone
@@ -148,15 +147,43 @@ def push_recording(
     plan = build_transfer_plan(profile, recording=recording, session_dir=session_dir)
     validate_transfer_plan(plan)
 
-    if dry_run:
-        return PushResult(session_dir=session_dir, plan=plan)
+    if not dry_run:
+        (copier or RobocopyCopier()).copy_plan(plan)
+    return PushResult(session_dir=session_dir, plan=plan)
 
-    (copier or RobocopyCopier()).copy_plan(plan)
+
+def push_recording(
+    profile: RigProfile,
+    *,
+    subject_id: str,
+    recording: str,
+    start_time: str | None = None,
+    peer_lead_minutes: float | None = None,
+    peer_lag_minutes: float | None = None,
+    dry_run: bool = False,
+    insertions: Path | None = None,
+    copier: _PlanCopier | None = None,
+) -> PushResult:
+    """Transfer one recording, then generate its metadata and write this rig's partial."""
+    transferred = transfer_recording(
+        profile,
+        subject_id=subject_id,
+        recording=recording,
+        start_time=start_time,
+        peer_lead_minutes=peer_lead_minutes,
+        peer_lag_minutes=peer_lag_minutes,
+        dry_run=dry_run,
+        copier=copier,
+    )
+    if dry_run:
+        return transferred
+
+    session_dir = transferred.session_dir
     partial = build_partial(
         profile, subject_id=subject_id, recording=recording, session_dir=session_dir, insertions=insertions
     )
     partial_path = write_partial(session_dir, profile.modality, partial)
-    return PushResult(session_dir=session_dir, plan=plan, partial_path=partial_path)
+    return PushResult(session_dir=session_dir, plan=transferred.plan, partial_path=partial_path)
 
 
 def build_partial(
@@ -183,6 +210,7 @@ def build_behavior_partial(profile: BehaviorProfile, *, subject_id: str, session
     """Build behavior partial metadata from the landed asset files."""
     if profile.parser != "justframes":
         raise ValueError(f"unsupported behavior parser: {profile.parser!r}")
+    instrument_id = _require_instrument_id(profile)
 
     try:
         from aind_behavior_video_metadata.parsers.justframes import parse_justframes_session
@@ -194,7 +222,7 @@ def build_behavior_partial(profile: BehaviorProfile, *, subject_id: str, session
     stream = build_behavior_video_stream(session)
     return SessionPartial(
         subject_id=subject_id,
-        instrument_id=profile.instrument_id,
+        instrument_id=instrument_id,
         data_streams=[stream],
         source_hostname=socket.gethostname(),
     )
@@ -209,6 +237,9 @@ def build_ecephys_partial(
     insertions: Path | None = None,
 ) -> SessionPartial:
     """Build ecephys partial metadata from the landed asset files."""
+    if profile.rig_config is None:
+        raise ValueError("generating ecephys metadata requires rig_config in the profile")
+    instrument_id = _require_instrument_id(profile)
     try:
         from aind_bwcd_ephys_metadata_generation.acquisition import generate_ecephys_stream
         from aind_bwcd_ephys_metadata_generation.models.insertion import SessionInsertions
@@ -231,11 +262,17 @@ def build_ecephys_partial(
 
     return SessionPartial(
         subject_id=subject_id,
-        instrument_id=profile.instrument_id,
+        instrument_id=instrument_id,
         data_streams=[stream],
         experimenters=rig_config.experimenters,
         source_hostname=socket.gethostname(),
     )
+
+
+def _require_instrument_id(profile: RigProfile) -> str:
+    if profile.instrument_id is None:
+        raise ValueError("generating metadata requires instrument_id in the profile")
+    return profile.instrument_id
 
 
 def _check_recording_subject(recording_subject_id: str, subject_id: str) -> None:

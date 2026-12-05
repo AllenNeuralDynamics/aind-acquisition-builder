@@ -40,8 +40,9 @@ class BehaviorProfile:
     """Stable behavior rig settings."""
 
     stage: Path
-    instrument_id: str
     source_root: Path
+    instrument_id: str | None = None
+    """Needed only to generate metadata; a transfer alone does not use it."""
     parser: str = "justframes"
     source_timezone: str = DEFAULT_SOURCE_TIMEZONE
     peer_lead_minutes: float = DEFAULT_PEER_LEAD_MINUTES
@@ -54,9 +55,11 @@ class EcephysProfile:
     """Stable ecephys rig settings."""
 
     stage: Path
-    instrument_id: str
     source_roots: tuple[SourceRoot, ...]
-    rig_config: Path
+    instrument_id: str | None = None
+    """Needed only to generate metadata; a transfer alone does not use it."""
+    rig_config: Path | None = None
+    """Needed only to generate metadata; a transfer alone does not use it."""
     insertions: Path | None = None
     insertions_dir: Path | None = None
     merge_into_ecephys: bool = False
@@ -83,7 +86,7 @@ def parse_profile(data: Mapping[str, Any]) -> RigProfile:
     data = dict(data)
     modality = _required_str(data, "modality")
     stage = _required_path(data, "stage")
-    instrument_id = _required_str(data, "instrument_id")
+    instrument_id = _optional_str(data, "instrument_id")
     source_timezone = _timezone(data)
     peer_lead_minutes = _optional_minutes(data, "peer_lead_minutes", DEFAULT_PEER_LEAD_MINUTES)
     peer_lag_minutes = _optional_minutes(data, "peer_lag_minutes", DEFAULT_PEER_LAG_MINUTES)
@@ -104,7 +107,7 @@ def parse_profile(data: Mapping[str, Any]) -> RigProfile:
             stage=stage,
             instrument_id=instrument_id,
             source_roots=_source_roots(data),
-            rig_config=_required_path(data, "rig_config"),
+            rig_config=_optional_path(data, "rig_config"),
             insertions=_optional_path(data, "insertions"),
             insertions_dir=_optional_path(data, "insertions_dir"),
             merge_into_ecephys=bool(data.get("merge_into_ecephys", False)),
