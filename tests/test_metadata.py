@@ -129,8 +129,29 @@ class TestTransferCarriesMetadata:
         result = transfer_recording(profile, subject_id="786867", recording=RECORDING, copier=copier)
 
         assert copier.plans[0].steps[0].exclude_files == (Path("data_description.json"),)
-        assert (result.session_dir / "data_description.json").is_file()
+        assert (result.session_dir / "metadata-dir" / "data_description.json").is_file()
         assert "metadata data_description.json (v2)" in result.plan_text
+
+    def test_rig_metadata_dir_is_carried_and_left_out_of_the_data_whole(self, tmp_path):
+        source = tmp_path / "d" / RECORDING
+        write_json(source / "metadata-dir" / "session.json", {"schema_version": "1.1.0"})
+        write_json(source / "metadata-dir" / "rig.json", {"schema_version": "1.1.0"})
+        write_json(source / "extras" / "subject.json", {"schema_version": "1.1.0"})
+        (source / "extras" / "notes.txt").write_text("kept with the data")
+        profile = EcephysProfile(
+            stage=tmp_path / "stage",
+            source_roots=(SourceRoot("d", tmp_path / "d"),),
+            metadata_dirs=(Path("metadata-dir"), Path("extras")),
+        )
+        copier = RecordingCopier()
+
+        result = transfer_recording(profile, subject_id="786867", recording=RECORDING, copier=copier)
+
+        step = copier.plans[0].steps[0]
+        assert step.exclude_dirs == (Path("metadata-dir"),)
+        assert step.exclude_files == (Path("extras/subject.json"),)
+        carried = sorted(path.name for path in (result.session_dir / "metadata-dir").iterdir())
+        assert carried == ["rig.json", "session.json", "subject.json"]
 
     def test_dry_run_reports_without_writing(self, tmp_path):
         source = tmp_path / "d" / RECORDING
@@ -140,7 +161,7 @@ class TestTransferCarriesMetadata:
         result = transfer_recording(profile, subject_id="786867", recording=RECORDING, dry_run=True)
 
         assert [copy.source.name for copy in result.metadata.copies] == ["session.json"]
-        assert not (result.session_dir / "session.json").exists()
+        assert not (result.session_dir / "metadata-dir").exists()
 
     def test_no_metadata_is_fine(self, tmp_path):
         (tmp_path / "d" / RECORDING).mkdir(parents=True)
@@ -153,9 +174,9 @@ class TestTransferCarriesMetadata:
 
 
 class TestMetadataDirsProfile:
-    def test_default_is_recording_top_level(self):
+    def test_default_is_the_recording_metadata_dir_then_its_top_level(self):
         profile = parse_profile({"modality": "behavior", "stage": "S:/", "source_root": "D:/behavior"})
-        assert profile.metadata_dirs == (Path("."),)
+        assert profile.metadata_dirs == (Path("metadata-dir"), Path("."))
 
     @pytest.mark.parametrize("entry", ["C:/metadata", "../elsewhere", r"\\server\share"])
     def test_entries_must_stay_inside_the_recording(self, entry):

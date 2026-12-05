@@ -44,7 +44,7 @@ class BehaviorProfile:
     instrument_id: str | None = None
     """Needed only to generate metadata; a transfer alone does not use it."""
     parser: str = "justframes"
-    metadata_dirs: tuple[Path, ...] = (Path("."),)
+    metadata_dirs: tuple[Path, ...] = (Path("metadata-dir"), Path("."))
     """Where, relative to a recording folder, rig software leaves metadata files to carry into the session."""
     source_timezone: str = DEFAULT_SOURCE_TIMEZONE
     peer_lead_minutes: float = DEFAULT_PEER_LEAD_MINUTES
@@ -66,7 +66,7 @@ class EcephysProfile:
     insertions_dir: Path | None = None
     merge_into_ecephys: bool = False
     metadata_source_name: str | None = None
-    metadata_dirs: tuple[Path, ...] = (Path("."),)
+    metadata_dirs: tuple[Path, ...] = (Path("metadata-dir"), Path("."))
     """Where, relative to a recording folder, rig software leaves metadata files to carry into the session."""
     source_timezone: str = DEFAULT_SOURCE_TIMEZONE
     peer_lead_minutes: float = DEFAULT_PEER_LEAD_MINUTES
@@ -137,7 +137,7 @@ def _timezone(data: dict[str, Any]) -> str:
 
 
 def _metadata_dirs(data: dict[str, Any]) -> tuple[Path, ...]:
-    raw = data.get("metadata_dirs", ["."])
+    raw = data.get("metadata_dirs", ["metadata-dir", "."])
     if not isinstance(raw, list) or not all(isinstance(entry, str) and entry for entry in raw):
         raise ValueError("profile field 'metadata_dirs' must be a list of non-empty relative paths")
     dirs = tuple(Path(entry) for entry in raw)

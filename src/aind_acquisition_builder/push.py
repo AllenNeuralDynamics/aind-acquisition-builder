@@ -15,6 +15,7 @@ from aind_acquisition_builder.layout import TransferPlan, format_transfer_plan, 
 from aind_acquisition_builder.layouts.behavior import plan_behavior_transfer
 from aind_acquisition_builder.layouts.ecephys import plan_ecephys_transfer
 from aind_acquisition_builder.metadata import (
+    SESSION_METADATA_DIR,
     MetadataFile,
     MetadataPlan,
     copy_metadata,
@@ -144,11 +145,26 @@ def find_recording_metadata(profile: RigProfile, recording: str) -> list[Metadat
 
 
 def _exclude_metadata(plan: TransferPlan, found: list[MetadataFile]) -> TransferPlan:
-    """Keep carried metadata out of the data copy, which would otherwise file it under a modality folder."""
+    """Keep carried metadata out of the data copy, which would otherwise file it under a modality folder.
+
+    A folder holding nothing but carried files is excluded whole, so no empty copy of it lands in the data.
+    """
+    carried = {item.path for item in found}
     steps = []
     for step in plan.steps:
-        inside = tuple(item.path.relative_to(step.source) for item in found if item.path.is_relative_to(step.source))
-        steps.append(replace(step, exclude_files=step.exclude_files + inside) if inside else step)
+        dirs: list[Path] = []
+        files: list[Path] = []
+        for folder in dict.fromkeys(item.path.parent for item in found if item.path.is_relative_to(step.source)):
+            entries = set(folder.iterdir())
+            if folder != step.source and entries <= carried:
+                dirs.append(folder.relative_to(step.source))
+            else:
+                files.extend(path.relative_to(step.source) for path in sorted(entries & carried))
+        if dirs or files:
+            step = replace(
+                step, exclude_dirs=step.exclude_dirs + tuple(dirs), exclude_files=step.exclude_files + tuple(files)
+            )
+        steps.append(step)
     return TransferPlan(tuple(steps))
 
 
@@ -165,7 +181,7 @@ def transfer_recording(
 ) -> PushResult:
     """Resolve the shared session folder and copy one rig's recording into it, generating no metadata.
 
-    Metadata files the rig already wrote are carried to the session top level; any refused is listed in
+    Metadata files the rig already wrote are carried to the session's ``metadata-dir/``; any refused is listed in
     ``PushResult.metadata.conflicts`` and the data still copies.
     """
     source_timezone = ZoneInfo(profile.source_timezone)
@@ -184,7 +200,7 @@ def transfer_recording(
     found = find_recording_metadata(profile, recording)
     plan = _exclude_metadata(build_transfer_plan(profile, recording=recording, session_dir=session_dir), found)
     validate_transfer_plan(plan)
-    metadata = plan_metadata_copies(found, session_dir)
+    metadata = plan_metadata_copies(found, session_dir / SESSION_METADATA_DIR)
 
     if not dry_run:
         (copier or RobocopyCopier()).copy_plan(plan)
