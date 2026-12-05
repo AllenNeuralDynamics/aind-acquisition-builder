@@ -37,9 +37,7 @@ class TestResolveSessionDir:
 
     def test_peer_naming_an_earlier_instant_joins_within_lead(self, tmp_path):
         """A behavior folder named at launch sits hours before the ephys start."""
-        behavior = resolve_session_dir(
-            tmp_path, subject_id="786867", start_time=BASE - timedelta(minutes=153)
-        )
+        behavior = resolve_session_dir(tmp_path, subject_id="786867", start_time=BASE - timedelta(minutes=153))
         ephys = resolve_session_dir(
             tmp_path,
             subject_id="786867",
@@ -51,9 +49,7 @@ class TestResolveSessionDir:
 
     def test_peer_naming_a_later_instant_is_rejected_beyond_lag(self, tmp_path):
         """The same offset the other way is a different session, not a late peer."""
-        later = resolve_session_dir(
-            tmp_path, subject_id="786867", start_time=BASE + timedelta(minutes=153)
-        )
+        later = resolve_session_dir(tmp_path, subject_id="786867", start_time=BASE + timedelta(minutes=153))
         ephys = resolve_session_dir(
             tmp_path,
             subject_id="786867",
