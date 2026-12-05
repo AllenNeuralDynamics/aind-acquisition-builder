@@ -5,7 +5,7 @@ from __future__ import annotations
 import tomllib
 from collections.abc import Mapping
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Any, Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -44,6 +44,8 @@ class BehaviorProfile:
     instrument_id: str | None = None
     """Needed only to generate metadata; a transfer alone does not use it."""
     parser: str = "justframes"
+    metadata_dirs: tuple[Path, ...] = (Path("."),)
+    """Where, relative to a recording folder, rig software leaves metadata files to carry into the session."""
     source_timezone: str = DEFAULT_SOURCE_TIMEZONE
     peer_lead_minutes: float = DEFAULT_PEER_LEAD_MINUTES
     peer_lag_minutes: float = DEFAULT_PEER_LAG_MINUTES
@@ -64,6 +66,8 @@ class EcephysProfile:
     insertions_dir: Path | None = None
     merge_into_ecephys: bool = False
     metadata_source_name: str | None = None
+    metadata_dirs: tuple[Path, ...] = (Path("."),)
+    """Where, relative to a recording folder, rig software leaves metadata files to carry into the session."""
     source_timezone: str = DEFAULT_SOURCE_TIMEZONE
     peer_lead_minutes: float = DEFAULT_PEER_LEAD_MINUTES
     peer_lag_minutes: float = DEFAULT_PEER_LAG_MINUTES
@@ -97,6 +101,7 @@ def parse_profile(data: Mapping[str, Any]) -> RigProfile:
             instrument_id=instrument_id,
             source_root=_required_path(data, "source_root"),
             parser=_optional_str(data, "parser") or "justframes",
+            metadata_dirs=_metadata_dirs(data),
             source_timezone=source_timezone,
             peer_lead_minutes=peer_lead_minutes,
             peer_lag_minutes=peer_lag_minutes,
@@ -112,6 +117,7 @@ def parse_profile(data: Mapping[str, Any]) -> RigProfile:
             insertions_dir=_optional_path(data, "insertions_dir"),
             merge_into_ecephys=bool(data.get("merge_into_ecephys", False)),
             metadata_source_name=_optional_str(data, "metadata_source_name"),
+            metadata_dirs=_metadata_dirs(data),
             source_timezone=source_timezone,
             peer_lead_minutes=peer_lead_minutes,
             peer_lag_minutes=peer_lag_minutes,
@@ -128,6 +134,17 @@ def _timezone(data: dict[str, Any]) -> str:
     except (ZoneInfoNotFoundError, ValueError) as exc:
         raise ValueError(f"profile field 'source_timezone' is not a valid IANA zone: {value!r}") from exc
     return value
+
+
+def _metadata_dirs(data: dict[str, Any]) -> tuple[Path, ...]:
+    raw = data.get("metadata_dirs", ["."])
+    if not isinstance(raw, list) or not all(isinstance(entry, str) and entry for entry in raw):
+        raise ValueError("profile field 'metadata_dirs' must be a list of non-empty relative paths")
+    dirs = tuple(Path(entry) for entry in raw)
+    # PureWindowsPath catches drive and UNC anchors whatever OS parses the profile.
+    if any(PureWindowsPath(path).anchor or path.is_absolute() or ".." in path.parts for path in dirs):
+        raise ValueError("profile field 'metadata_dirs' entries must stay inside the recording folder")
+    return dirs
 
 
 def _optional_minutes(data: dict[str, Any], key: str, default: float) -> float:

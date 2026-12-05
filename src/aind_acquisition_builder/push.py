@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 import socket
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
 from typing import Protocol
@@ -14,6 +14,14 @@ from aind_acquisition_builder.io import write_partial
 from aind_acquisition_builder.layout import TransferPlan, format_transfer_plan, validate_transfer_plan
 from aind_acquisition_builder.layouts.behavior import plan_behavior_transfer
 from aind_acquisition_builder.layouts.ecephys import plan_ecephys_transfer
+from aind_acquisition_builder.metadata import (
+    MetadataFile,
+    MetadataPlan,
+    copy_metadata,
+    find_metadata_files,
+    format_metadata_plan,
+    plan_metadata_copies,
+)
 from aind_acquisition_builder.models import SessionPartial
 from aind_acquisition_builder.profiles import BehaviorProfile, EcephysProfile, RigProfile
 from aind_acquisition_builder.rendezvous import (
@@ -39,11 +47,14 @@ class PushResult:
     session_dir: Path
     plan: TransferPlan
     partial_path: Path | None = None
+    metadata: MetadataPlan = field(default_factory=MetadataPlan)
 
     @property
     def plan_text(self) -> str:
         """Human-readable copy plan."""
-        return format_transfer_plan(self.plan)
+        return "\n".join(
+            text for text in (format_transfer_plan(self.plan), format_metadata_plan(self.metadata)) if text
+        )
 
 
 def infer_start_time(
@@ -119,6 +130,28 @@ def build_transfer_plan(profile: RigProfile, *, recording: str, session_dir: Pat
     )
 
 
+def recording_folders(profile: RigProfile, recording: str) -> list[Path]:
+    """Every folder holding part of one recording: one per source root."""
+    if isinstance(profile, BehaviorProfile):
+        return [profile.source_root / recording]
+    return [source_root.root / recording for source_root in profile.source_roots]
+
+
+def find_recording_metadata(profile: RigProfile, recording: str) -> list[MetadataFile]:
+    """Core metadata files the rig left in the profile's ``metadata_dirs`` of each recording folder."""
+    folders = recording_folders(profile, recording)
+    return find_metadata_files(folder / metadata_dir for folder in folders for metadata_dir in profile.metadata_dirs)
+
+
+def _exclude_metadata(plan: TransferPlan, found: list[MetadataFile]) -> TransferPlan:
+    """Keep carried metadata out of the data copy, which would otherwise file it under a modality folder."""
+    steps = []
+    for step in plan.steps:
+        inside = tuple(item.path.relative_to(step.source) for item in found if item.path.is_relative_to(step.source))
+        steps.append(replace(step, exclude_files=step.exclude_files + inside) if inside else step)
+    return TransferPlan(tuple(steps))
+
+
 def transfer_recording(
     profile: RigProfile,
     *,
@@ -130,7 +163,11 @@ def transfer_recording(
     dry_run: bool = False,
     copier: _PlanCopier | None = None,
 ) -> PushResult:
-    """Resolve the shared session folder and copy one rig's recording into it, generating no metadata."""
+    """Resolve the shared session folder and copy one rig's recording into it, generating no metadata.
+
+    Metadata files the rig already wrote are carried to the session top level; any refused is listed in
+    ``PushResult.metadata.conflicts`` and the data still copies.
+    """
     source_timezone = ZoneInfo(profile.source_timezone)
     resolved_start_time = parse_start_time(
         start_time, recording=recording, subject_id=subject_id, source_timezone=source_timezone
@@ -144,12 +181,15 @@ def transfer_recording(
         peer_lag_minutes=(profile.peer_lag_minutes if peer_lag_minutes is None else peer_lag_minutes),
         platform=DEFAULT_PLATFORM,
     )
-    plan = build_transfer_plan(profile, recording=recording, session_dir=session_dir)
+    found = find_recording_metadata(profile, recording)
+    plan = _exclude_metadata(build_transfer_plan(profile, recording=recording, session_dir=session_dir), found)
     validate_transfer_plan(plan)
+    metadata = plan_metadata_copies(found, session_dir)
 
     if not dry_run:
         (copier or RobocopyCopier()).copy_plan(plan)
-    return PushResult(session_dir=session_dir, plan=plan)
+        copy_metadata(metadata)
+    return PushResult(session_dir=session_dir, plan=plan, metadata=metadata)
 
 
 def push_recording(
@@ -183,7 +223,9 @@ def push_recording(
         profile, subject_id=subject_id, recording=recording, session_dir=session_dir, insertions=insertions
     )
     partial_path = write_partial(session_dir, profile.modality, partial)
-    return PushResult(session_dir=session_dir, plan=transferred.plan, partial_path=partial_path)
+    return PushResult(
+        session_dir=session_dir, plan=transferred.plan, partial_path=partial_path, metadata=transferred.metadata
+    )
 
 
 def build_partial(

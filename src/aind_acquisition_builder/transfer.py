@@ -67,4 +67,8 @@ class RobocopyCopier:
         if step.exclude_dirs:
             args.append("/XD")
             args.extend(str(step.source / exclude_dir) for exclude_dir in step.exclude_dirs)
+        if step.exclude_files:
+            # Full paths: a bare name would exclude that name at every depth.
+            args.append("/XF")
+            args.extend(str(step.source / exclude_file) for exclude_file in step.exclude_files)
         return args

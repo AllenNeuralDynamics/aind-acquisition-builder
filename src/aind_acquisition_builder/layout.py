@@ -30,6 +30,8 @@ class CopyStep:
     destination: Path
     description: str
     exclude_dirs: tuple[Path, ...] = ()
+    exclude_files: tuple[Path, ...] = ()
+    """Files, relative to ``source``, left out of the copy."""
     required: bool = True
     merge_ok: bool = False
 
@@ -72,6 +74,9 @@ def format_transfer_plan(plan: TransferPlan) -> str:
         if step.exclude_dirs:
             excludes = ", ".join(str(path) for path in step.exclude_dirs)
             lines.append(f"  excludes: {excludes}")
+        if step.exclude_files:
+            excluded_files = ", ".join(str(path) for path in step.exclude_files)
+            lines.append(f"  excludes files: {excluded_files}")
         if step.merge_ok:
             lines.append("  merge: allowed")
     return "\n".join(lines)

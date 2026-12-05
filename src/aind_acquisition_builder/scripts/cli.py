@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -45,6 +46,8 @@ class Push:
         if self.dry_run:
             print(result.plan_text)
             return
+        for conflict in result.metadata.conflicts:
+            print(f"metadata NOT carried: {conflict}", file=sys.stderr)
         if result.partial_path is not None:
             print(f"Partial: {result.partial_path}")
 
