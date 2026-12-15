@@ -89,7 +89,7 @@ def upgrade_v1(
 ) -> Contribution:
     """Upgrade v1 ``session.json`` / ``rig.json`` contents to a v2 contribution."""
     try:
-        from aind_metadata_upgrader.upgrade import Upgrade  # type: ignore[import-untyped]
+        from aind_metadata_upgrader.upgrade import Upgrade
     except ImportError as exc:
         raise ImportError("Install aind-acquisition-builder[upgrade] to read v1 metadata") from exc
 

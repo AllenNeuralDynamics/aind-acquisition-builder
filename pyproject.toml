@@ -109,5 +109,6 @@ module = [
   "aind_data_schema.*",
   "aind_behavior_video_metadata.*",
   "aind_bwcd_ephys_metadata_generation.*",
+  "aind_metadata_upgrader.*",
 ]
 ignore_missing_imports = true
