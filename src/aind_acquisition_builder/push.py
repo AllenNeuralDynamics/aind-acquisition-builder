@@ -273,7 +273,7 @@ def build_behavior_partial(profile: BehaviorProfile, *, subject_id: str, session
         from aind_behavior_video_metadata.parsers.justframes import parse_justframes_session
         from aind_behavior_video_metadata.stream import build_behavior_video_stream
     except ImportError as exc:
-        raise ImportError("Install aind-acquisition-builder[behavior] to push behavior metadata") from exc
+        raise ImportError("generating behavior metadata needs aind-behavior-video-metadata installed") from exc
 
     session = parse_justframes_session(session_dir)
     stream = build_behavior_video_stream(session)
@@ -303,7 +303,7 @@ def build_ecephys_partial(
         from aind_bwcd_ephys_metadata_generation.models.rig_config import RigConfig
         from aind_bwcd_ephys_metadata_generation.parsers.openephys import parse_settings_xml
     except ImportError as exc:
-        raise ImportError("Install aind-acquisition-builder[ecephys] to push ecephys metadata") from exc
+        raise ImportError("generating ecephys metadata needs aind-bwcd-ephys-metadata-generation installed") from exc
 
     rig_config = RigConfig.model_validate_json(profile.rig_config.read_text())
     insertions_path = _resolve_insertions_path(profile, recording=recording, override=insertions)

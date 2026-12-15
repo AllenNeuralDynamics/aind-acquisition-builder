@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "aind-acquisition-builder"
-description = "Make you some acquisition.jsons for questionable good"
+description = "Stage multi-rig recordings into one session and assemble its aind-data-schema metadata"
 license = "MIT"
 requires-python = ">=3.12"
 authors = [
@@ -17,16 +17,11 @@ version = "0.1.0"
 
 dependencies = [
     "aind-data-schema>=2.9.2",
+    "pydantic>=2",
     "tyro>=1.0.15",
 ]
 
 [project.optional-dependencies]
-behavior = ["aind-behavior-video-metadata"]
-ecephys = ["aind-bwcd-ephys-metadata-generation"]
-all = [
-    "aind-behavior-video-metadata",
-    "aind-bwcd-ephys-metadata-generation",
-]
 upgrade = [
     "aind-metadata-upgrader>=0.17",
 ]
@@ -41,7 +36,15 @@ Changelog = "https://github.com/AllenNeuralDynamics/aind-acquisition-builder/blo
 
 [dependency-groups]
 types = ["mypy"]
-dev = [{ include-group = "types" }, "codespell", "pytest", "pytest-cov", "ruff", "interrogate"]
+dev = [
+  { include-group = "types" },
+  "aind-data-schema-models",
+  "codespell",
+  "pytest",
+  "pytest-cov",
+  "ruff",
+  "interrogate",
+]
 jupyter = [{ include-group = "dev" }, "ipykernel", "pip"]
 
 [tool.hatch.build.targets.wheel]
@@ -95,10 +98,6 @@ strict = true
 show_error_codes = true
 exclude = ["scratch"]
 
-[tool.uv.sources]
-aind-behavior-video-metadata = { path = "../aind-behavior-video-metadata", editable = true }
-aind-bwcd-ephys-metadata-generation = { path = "../aind-bwcd-ephys-metadata-generation", editable = true }
-
 [[tool.mypy.overrides]]
 module = "tests.*"
 disallow_untyped_defs = false
@@ -107,6 +106,7 @@ disallow_incomplete_defs = false
 [[tool.mypy.overrides]]
 module = [
   "aind_data_schema.*",
+  # Generators imported lazily by push_recording; not dependencies, so absent when type checking.
   "aind_behavior_video_metadata.*",
   "aind_bwcd_ephys_metadata_generation.*",
   "aind_metadata_upgrader.*",

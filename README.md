@@ -8,23 +8,20 @@
 [![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
 [![Copier](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/copier-org/copier/master/img/badge/badge-grayscale-inverted-border.json)](https://github.com/copier-org/copier)
 
-Make you some acquisition.jsons for questionable good
+Stages recordings that several rig PCs made of one session into a single
+session folder, and assembles that session's aind-data-schema metadata.
 
 ## Installation
 
-If you choose to clone the repository, you can install the package by running the following command from the root directory of the repository:
-
 ```bash
-pip install .
+uv tool install aind-acquisition-builder   # the acquisition-builder command
+uv add aind-acquisition-builder            # as a library
 ```
 
-Otherwise, you can use pip:
-
-```bash
-pip install aind-acquisition-builder
-```
-
-
+Add the `upgrade` extra to read v1 `session.json` / `rig.json`. `push`
+generates metadata only when the matching generator,
+`aind-behavior-video-metadata` or `aind-bwcd-ephys-metadata-generation`, is
+installed beside it; staging alone needs neither.
 
 To develop the code, run:
 ```bash
