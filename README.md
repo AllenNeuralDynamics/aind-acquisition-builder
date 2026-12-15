@@ -46,7 +46,16 @@ stage = '\\vast\bwcd\staging'
 instrument_id = "EPHYS_RIG_323"
 source_root = "D:/behavior-sessions"
 parser = "justframes"
+layout = "nested-videos"   # or "modality-folders"
+platform = "ecephys"       # session folder prefix; both rigs must match
 ```
+
+`layout` says how a recording folder is arranged. `nested-videos` (the
+default) takes `behavior/` with `behavior-videos/` inside it and moves the
+videos to the session's top level; `modality-folders` copies `behavior/` and
+an optional `behavior-videos/` that already sit side by side. `platform` is
+the first part of the session folder name, `<platform>_<subject>_<date>`,
+and defaults to `ecephys`.
 
 Ecephys rig profile example:
 

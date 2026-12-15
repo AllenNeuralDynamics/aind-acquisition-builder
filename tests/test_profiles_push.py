@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from aind_acquisition_builder.profiles import BehaviorProfile, EcephysProfile, load_profile, parse_profile
-from aind_acquisition_builder.push import infer_start_time, push_recording, transfer_recording
+from aind_acquisition_builder.push import build_transfer_plan, infer_start_time, push_recording, transfer_recording
 
 
 class TestLoadProfile:
@@ -145,3 +145,47 @@ class TestTransferOnly:
 
         with pytest.raises(ValueError, match="requires instrument_id"):
             push_recording(self._behavior_profile(tmp_path), subject_id="786867", recording=recording, copier=Copier())
+
+
+class TestPlatformAndLayout:
+    def test_defaults_keep_existing_rigs_unchanged(self):
+        profile = parse_profile({"modality": "behavior", "stage": "S:/", "source_root": "D:/behavior"})
+
+        assert isinstance(profile, BehaviorProfile)
+        assert (profile.platform, profile.layout) == ("ecephys", "nested-videos")
+
+    def test_platform_names_the_session_folder(self, tmp_path):
+        recording = "786867_2026-07-08_10-12-00"
+        (tmp_path / "source" / recording / "behavior").mkdir(parents=True)
+        profile = parse_profile(
+            {
+                "modality": "behavior",
+                "stage": str(tmp_path / "stage"),
+                "source_root": str(tmp_path / "source"),
+                "platform": "behavior",
+            }
+        )
+
+        result = transfer_recording(profile, subject_id="786867", recording=recording, dry_run=True)
+
+        assert result.session_dir.name == "behavior_786867_2026-07-08_10-12-00"
+
+    def test_modality_folders_layout_copies_both_folders_as_they_are(self, tmp_path):
+        profile = parse_profile(
+            {"modality": "behavior", "stage": "S:/", "source_root": str(tmp_path), "layout": "modality-folders"}
+        )
+
+        plan = build_transfer_plan(profile, recording="rec", session_dir=tmp_path / "session")
+
+        assert [(step.source.name, step.destination.name, step.required) for step in plan.steps] == [
+            ("behavior", "behavior", True),
+            ("behavior-videos", "behavior-videos", False),
+        ]
+
+    @pytest.mark.parametrize(
+        ("field", "value", "message"),
+        [("platform", "ecephys_vr", "letters and digits"), ("layout", "flat", "must be one of")],
+    )
+    def test_bad_values_are_refused(self, field, value, message):
+        with pytest.raises(ValueError, match=message):
+            parse_profile({"modality": "behavior", "stage": "S:/", "source_root": "D:/b", field: value})

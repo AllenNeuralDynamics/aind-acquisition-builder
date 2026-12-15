@@ -20,7 +20,7 @@ from aind_acquisition_builder.session_name import (
 )
 
 DEFAULT_PLATFORM = "ecephys"
-"""Default session platform for BWCD sessions."""
+"""Session-name platform used when a profile names none."""
 
 DEFAULT_PEER_LEAD_MINUTES = 120.0
 """How far the peer rig's session name may precede this rig's, by default."""

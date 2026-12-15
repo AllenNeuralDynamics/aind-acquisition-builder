@@ -10,6 +10,8 @@ from typing import Any, Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from aind_acquisition_builder.layout import NamedSource
+from aind_acquisition_builder.layouts.behavior import BEHAVIOR_LAYOUTS, DEFAULT_BEHAVIOR_LAYOUT
+from aind_acquisition_builder.rendezvous import DEFAULT_PLATFORM
 
 Modality = Literal["behavior", "ecephys"]
 
@@ -44,6 +46,10 @@ class BehaviorProfile:
     instrument_id: str | None = None
     """Needed only to generate metadata; a transfer alone does not use it."""
     parser: str = "justframes"
+    layout: str = DEFAULT_BEHAVIOR_LAYOUT
+    """How the recording folder is arranged; a key of ``BEHAVIOR_LAYOUTS``."""
+    platform: str = DEFAULT_PLATFORM
+    """First part of the session folder name; every rig pushing into one session must use the same one."""
     metadata_dirs: tuple[Path, ...] = (Path("metadata-dir"), Path("."))
     """Where, relative to a recording folder, rig software leaves metadata files to carry into the session."""
     source_timezone: str = DEFAULT_SOURCE_TIMEZONE
@@ -66,6 +72,8 @@ class EcephysProfile:
     insertions_dir: Path | None = None
     merge_into_ecephys: bool = False
     metadata_source_name: str | None = None
+    platform: str = DEFAULT_PLATFORM
+    """First part of the session folder name; every rig pushing into one session must use the same one."""
     metadata_dirs: tuple[Path, ...] = (Path("metadata-dir"), Path("."))
     """Where, relative to a recording folder, rig software leaves metadata files to carry into the session."""
     source_timezone: str = DEFAULT_SOURCE_TIMEZONE
@@ -91,6 +99,7 @@ def parse_profile(data: Mapping[str, Any]) -> RigProfile:
     modality = _required_str(data, "modality")
     stage = _required_path(data, "stage")
     instrument_id = _optional_str(data, "instrument_id")
+    platform = _platform(data)
     source_timezone = _timezone(data)
     peer_lead_minutes = _optional_minutes(data, "peer_lead_minutes", DEFAULT_PEER_LEAD_MINUTES)
     peer_lag_minutes = _optional_minutes(data, "peer_lag_minutes", DEFAULT_PEER_LAG_MINUTES)
@@ -101,6 +110,8 @@ def parse_profile(data: Mapping[str, Any]) -> RigProfile:
             instrument_id=instrument_id,
             source_root=_required_path(data, "source_root"),
             parser=_optional_str(data, "parser") or "justframes",
+            layout=_behavior_layout(data),
+            platform=platform,
             metadata_dirs=_metadata_dirs(data),
             source_timezone=source_timezone,
             peer_lead_minutes=peer_lead_minutes,
@@ -117,6 +128,7 @@ def parse_profile(data: Mapping[str, Any]) -> RigProfile:
             insertions_dir=_optional_path(data, "insertions_dir"),
             merge_into_ecephys=bool(data.get("merge_into_ecephys", False)),
             metadata_source_name=_optional_str(data, "metadata_source_name"),
+            platform=platform,
             metadata_dirs=_metadata_dirs(data),
             source_timezone=source_timezone,
             peer_lead_minutes=peer_lead_minutes,
@@ -133,6 +145,20 @@ def _timezone(data: dict[str, Any]) -> str:
         ZoneInfo(value)
     except (ZoneInfoNotFoundError, ValueError) as exc:
         raise ValueError(f"profile field 'source_timezone' is not a valid IANA zone: {value!r}") from exc
+    return value
+
+
+def _platform(data: dict[str, Any]) -> str:
+    value = _optional_str(data, "platform") or DEFAULT_PLATFORM
+    if not value.isalnum():
+        raise ValueError(f"profile field 'platform' must be letters and digits only, as in 'ecephys': {value!r}")
+    return value
+
+
+def _behavior_layout(data: dict[str, Any]) -> str:
+    value = _optional_str(data, "layout") or DEFAULT_BEHAVIOR_LAYOUT
+    if value not in BEHAVIOR_LAYOUTS:
+        raise ValueError(f"profile field 'layout' must be one of {sorted(BEHAVIOR_LAYOUTS)}: {value!r}")
     return value
 
 

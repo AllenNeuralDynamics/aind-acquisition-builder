@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo
 
 from aind_acquisition_builder.io import write_partial
 from aind_acquisition_builder.layout import TransferPlan, format_transfer_plan, validate_transfer_plan
-from aind_acquisition_builder.layouts.behavior import plan_behavior_transfer
+from aind_acquisition_builder.layouts.behavior import BEHAVIOR_LAYOUTS
 from aind_acquisition_builder.layouts.ecephys import plan_ecephys_transfer
 from aind_acquisition_builder.metadata import (
     SESSION_METADATA_DIR,
@@ -26,7 +26,6 @@ from aind_acquisition_builder.metadata import (
 from aind_acquisition_builder.models import SessionPartial
 from aind_acquisition_builder.profiles import BehaviorProfile, EcephysProfile, RigProfile
 from aind_acquisition_builder.rendezvous import (
-    DEFAULT_PLATFORM,
     preview_session_dir,
     resolve_session_dir,
 )
@@ -122,7 +121,7 @@ def _localize(value: datetime, source_timezone: ZoneInfo) -> datetime:
 def build_transfer_plan(profile: RigProfile, *, recording: str, session_dir: Path) -> TransferPlan:
     """Build the copy plan for a profile and recording."""
     if isinstance(profile, BehaviorProfile):
-        return plan_behavior_transfer(profile.source_root / recording, session_dir)
+        return BEHAVIOR_LAYOUTS[profile.layout](profile.source_root / recording, session_dir)
 
     return plan_ecephys_transfer(
         [source_root.source_for_recording(recording) for source_root in profile.source_roots],
@@ -195,7 +194,7 @@ def transfer_recording(
         start_time=resolved_start_time,
         peer_lead_minutes=(profile.peer_lead_minutes if peer_lead_minutes is None else peer_lead_minutes),
         peer_lag_minutes=(profile.peer_lag_minutes if peer_lag_minutes is None else peer_lag_minutes),
-        platform=DEFAULT_PLATFORM,
+        platform=profile.platform,
     )
     found = find_recording_metadata(profile, recording)
     plan = _exclude_metadata(build_transfer_plan(profile, recording=recording, session_dir=session_dir), found)
