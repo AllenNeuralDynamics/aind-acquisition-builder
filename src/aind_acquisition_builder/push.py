@@ -26,7 +26,7 @@ from aind_acquisition_builder.rendezvous import (
     preview_session_dir,
     resolve_session_dir,
 )
-from aind_acquisition_builder.session_name import TIMESTAMP_PATTERN, parse_timestamp
+from aind_acquisition_builder.session_name import AIND_NAMING_TIMEZONE, TIMESTAMP_PATTERN, parse_timestamp
 from aind_acquisition_builder.transfer import RobocopyCopier
 
 _RECORDING_NAME_RE = re.compile(rf"^(?P<subject_id>[^_]+)_(?P<timestamp>{TIMESTAMP_PATTERN})$")
@@ -57,7 +57,7 @@ def infer_start_time(
     recording: str,
     *,
     subject_id: str,
-    source_timezone: ZoneInfo = ZoneInfo("America/Los_Angeles"),
+    source_timezone: ZoneInfo = AIND_NAMING_TIMEZONE,
 ) -> datetime:
     """Infer acquisition start time from a recording folder name.
 
@@ -83,7 +83,7 @@ def parse_start_time(
     *,
     recording: str,
     subject_id: str,
-    source_timezone: ZoneInfo = ZoneInfo("America/Los_Angeles"),
+    source_timezone: ZoneInfo = AIND_NAMING_TIMEZONE,
 ) -> datetime:
     """Parse an explicit start time or infer it from the recording name.
 
@@ -95,7 +95,7 @@ def parse_start_time(
 
     parsed: datetime | None = None
     try:
-        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        parsed = datetime.fromisoformat(value)
     except ValueError:
         for fmt in ("%Y-%m-%d_%H-%M-%S", "%Y-%m-%dT%H%M%S%z"):
             try:
