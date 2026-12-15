@@ -153,6 +153,27 @@ class TestTransferCarriesMetadata:
         carried = sorted(path.name for path in (result.session_dir / "metadata-dir").iterdir())
         assert carried == ["rig.json", "session.json", "subject.json"]
 
+    def test_per_source_vr_foraging_files_are_carried_beside_the_modality_folders(self, tmp_path):
+        source = tmp_path / "behavior-root" / RECORDING
+        (source / "behavior").mkdir(parents=True)
+        (source / "behavior-videos").mkdir()
+        write_json(source / "acquisition_vrforaging.json", {"schema_version": "2.0.80"})
+        write_json(source / "instrument_vrforaging.json", {"schema_version": "2.0.80"})
+        profile = parse_profile(
+            {
+                "modality": "behavior",
+                "stage": str(tmp_path / "stage"),
+                "source_root": str(tmp_path / "behavior-root"),
+                "layout": "modality-folders",
+            }
+        )
+
+        result = transfer_recording(profile, subject_id="786867", recording=RECORDING, copier=RecordingCopier())
+
+        carried = sorted(path.name for path in (result.session_dir / "metadata-dir").iterdir())
+        assert carried == ["acquisition_vrforaging.json", "instrument_vrforaging.json"]
+        assert {copy.source.generation for copy in result.metadata.copies} == {SchemaGeneration.V2}
+
     def test_dry_run_reports_without_writing(self, tmp_path):
         source = tmp_path / "d" / RECORDING
         write_json(source / "session.json", {"schema_version": "1.1.0"})
