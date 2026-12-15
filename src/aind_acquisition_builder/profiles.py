@@ -43,9 +43,6 @@ class BehaviorProfile:
 
     stage: Path
     source_root: Path
-    instrument_id: str | None = None
-    """Needed only to generate metadata; a transfer alone does not use it."""
-    parser: str = "justframes"
     layout: str = DEFAULT_BEHAVIOR_LAYOUT
     """How the recording folder is arranged; a key of ``BEHAVIOR_LAYOUTS``."""
     platform: str = DEFAULT_PLATFORM
@@ -64,14 +61,7 @@ class EcephysProfile:
 
     stage: Path
     source_roots: tuple[SourceRoot, ...]
-    instrument_id: str | None = None
-    """Needed only to generate metadata; a transfer alone does not use it."""
-    rig_config: Path | None = None
-    """Needed only to generate metadata; a transfer alone does not use it."""
-    insertions: Path | None = None
-    insertions_dir: Path | None = None
     merge_into_ecephys: bool = False
-    metadata_source_name: str | None = None
     platform: str = DEFAULT_PLATFORM
     """First part of the session folder name; every rig pushing into one session must use the same one."""
     metadata_dirs: tuple[Path, ...] = (Path("metadata-dir"), Path("."))
@@ -83,6 +73,13 @@ class EcephysProfile:
 
 
 RigProfile = BehaviorProfile | EcephysProfile
+
+_COMMON_FIELDS = frozenset(
+    {"modality", "stage", "platform", "metadata_dirs", "source_timezone", "peer_lead_minutes", "peer_lag_minutes"}
+)
+_BEHAVIOR_FIELDS = _COMMON_FIELDS | {"source_root", "layout"}
+_ECEPHYS_FIELDS = _COMMON_FIELDS | {"source_roots", "merge_into_ecephys"}
+_PROFILE_FIELDS = {"behavior": _BEHAVIOR_FIELDS, "ecephys": _ECEPHYS_FIELDS}
 
 
 def load_profile(path: Path | str) -> RigProfile:
@@ -97,8 +94,11 @@ def parse_profile(data: Mapping[str, Any]) -> RigProfile:
     """
     data = dict(data)
     modality = _required_str(data, "modality")
+    unknown = sorted(data.keys() - _PROFILE_FIELDS.get(modality, data.keys()))
+    if unknown:
+        # Refused rather than ignored, so a misspelled field cannot silently fall back to its default.
+        raise ValueError(f"unknown {modality} profile fields: {unknown}")
     stage = _required_path(data, "stage")
-    instrument_id = _optional_str(data, "instrument_id")
     platform = _platform(data)
     source_timezone = _timezone(data)
     peer_lead_minutes = _optional_minutes(data, "peer_lead_minutes", DEFAULT_PEER_LEAD_MINUTES)
@@ -107,9 +107,7 @@ def parse_profile(data: Mapping[str, Any]) -> RigProfile:
     if modality == "behavior":
         return BehaviorProfile(
             stage=stage,
-            instrument_id=instrument_id,
             source_root=_required_path(data, "source_root"),
-            parser=_optional_str(data, "parser") or "justframes",
             layout=_behavior_layout(data),
             platform=platform,
             metadata_dirs=_metadata_dirs(data),
@@ -121,13 +119,8 @@ def parse_profile(data: Mapping[str, Any]) -> RigProfile:
     if modality == "ecephys":
         return EcephysProfile(
             stage=stage,
-            instrument_id=instrument_id,
             source_roots=_source_roots(data),
-            rig_config=_optional_path(data, "rig_config"),
-            insertions=_optional_path(data, "insertions"),
-            insertions_dir=_optional_path(data, "insertions_dir"),
             merge_into_ecephys=bool(data.get("merge_into_ecephys", False)),
-            metadata_source_name=_optional_str(data, "metadata_source_name"),
             platform=platform,
             metadata_dirs=_metadata_dirs(data),
             source_timezone=source_timezone,
@@ -201,11 +194,6 @@ def _optional_str(data: dict[str, Any], key: str) -> str | None:
 
 def _required_path(data: dict[str, Any], key: str) -> Path:
     return Path(_required_str(data, key))
-
-
-def _optional_path(data: dict[str, Any], key: str) -> Path | None:
-    value = _optional_str(data, key)
-    return Path(value) if value is not None else None
 
 
 def _source_roots(data: dict[str, Any]) -> tuple[SourceRoot, ...]:

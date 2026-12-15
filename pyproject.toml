@@ -38,7 +38,6 @@ Changelog = "https://github.com/AllenNeuralDynamics/aind-acquisition-builder/blo
 types = ["mypy"]
 dev = [
   { include-group = "types" },
-  "aind-data-schema-models",
   "codespell",
   "pytest",
   "pytest-cov",
@@ -106,9 +105,6 @@ disallow_incomplete_defs = false
 [[tool.mypy.overrides]]
 module = [
   "aind_data_schema.*",
-  # Generators imported lazily by push_recording; not dependencies, so absent when type checking.
-  "aind_behavior_video_metadata.*",
-  "aind_bwcd_ephys_metadata_generation.*",
   "aind_metadata_upgrader.*",
 ]
 ignore_missing_imports = true

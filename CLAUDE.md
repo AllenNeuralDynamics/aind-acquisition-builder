@@ -4,9 +4,11 @@ Guidance for Claude Code when working in this repo.
 
 ## What this package does
 
-`aind-acquisition-builder` assembles one session's aind-data-schema v2
+`aind-acquisition-builder` stages the recordings several rig PCs made of one
+session into a single session folder on the stage share, carrying the metadata
+files they wrote. It then assembles that session's aind-data-schema v2
 `acquisition.json` / `instrument.json` from what each source wrote, and checks
-the result the way the transfer service will.
+the result the way the transfer service will. It generates no metadata itself.
 
 The transfer service's `gather_preliminary_metadata` task (aind-metadata-mapper
 `GatherMetadataJob`) uses an exact `acquisition.json` / `instrument.json` from
@@ -17,7 +19,8 @@ differing instrument ids into `"<a>_<b>"`. Sources that each describe their own
 side of a rig (e.g. the VR-foraging software and the ephys generator) therefore
 need harmonizing before gather will accept them. This package does that.
 
-Companion generators produce the documents consumed here:
+Companion generators, run separately on a staged session, produce the
+documents consumed here:
 
 - `aind-bwcd-ephys-metadata-generation` → ecephys acquisition/instrument from
   Open Ephys data
@@ -48,18 +51,20 @@ Companion generators produce the documents consumed here:
   instrument) and drops components with every connection touching them.
   Differing definitions of one component name raise (`+` would silently keep
   the first), except Harp clock generators. `merge_session` does both.
-  `merge_acquisition(partials, *, acquisition_type)` is the older
-  `SessionPartial` merge, which builds a fresh Acquisition and drops
-  calibrations, epochs and subject_details.
 - `gather.py` — `check_gather(metadata_dir)` reproduces gather's file choice
   and fold, requires an acquisition_type, runs `Metadata`'s
   instrument/acquisition cross-validators, and flags v1 files gather ignores.
   It does not reproduce the instrument-service lookup or the registered mappers.
-- `models.py` — `SessionPartial`, one rig's stream-only contribution.
-- `io.py` — partials (`partial_*.json`), `write_acquisition`, `write_instrument`.
+- `io.py` — `write_acquisition`, `write_instrument`.
+- `profiles.py` — rig profile TOML (`parse_profile` refuses unknown fields);
+  `rendezvous.py` finds or makes the shared session folder; `layouts/` plan
+  each modality's copy; `transfer.py` runs robocopy.
+- `push.py` — `transfer_recording` resolves the session folder, copies the
+  recording, and carries its metadata files.
 - `metadata.py` — carries rig-written files, including per-source
-  contribution files, into the session's `metadata-dir/`.
-- CLI: `push`, `merge` (partials), `combine` (harmonize, then write split
+  contribution files, into the session's `metadata-dir/`, never overwriting a
+  different file or mixing v1 with v2.
+- CLI: `push` (stage one recording), `combine` (harmonize, then write split
   per-source files or merged `acquisition.json` / `instrument.json`), `check`.
 
 Two output modes. Split files keep each source's document recognizable, and
@@ -109,11 +114,9 @@ during development; the pre-commit script uses the venv copies.
   software launched rather than when its data started. The asymmetric peer
   window absorbs that offset; pairing on the data window itself (the video
   `metadata.csv` mtime and the ReferenceTime span) would remove the guess.
-- **No way to produce a partial for a session already laid out on the share.**
-  `push` couples copy and partial, and `merge` only combines partials that
-  already exist.
-- Subject details, calibrations, stimulus_epochs in `SessionPartial` — add
-  on demand; `Contribution` already carries full documents.
+- **A `build` command** that runs the generators on a staged session and
+  writes their files into its `metadata-dir/`, with each generator as an
+  extra, once the generators are on PyPI.
 - Rig facts (instrument-id pattern, sync-line connections, components to drop)
   are supplied by the caller of `merge_instruments`; they belong in rig
   profiles so `combine` can apply them.
@@ -124,5 +127,5 @@ during development; the pre-commit script uses the venv copies.
 - Tests put helpers above the test classes; one `Test<Thing>` class per concern
 - Use `Path | str` for filesystem-accepting parameters; coerce internally
 - Keyword-only args for "configuration" parameters (e.g.
-  `merge_acquisition(..., *, acquisition_type=...)`) so positional misuse is
+  `merge_instruments(..., *, connections=...)`) so positional misuse is
   impossible

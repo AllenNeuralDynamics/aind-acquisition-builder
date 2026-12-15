@@ -1,11 +1,14 @@
-"""Tests for rig profiles and push dry-run behavior."""
+"""Tests for rig profiles and transfers."""
 
 from pathlib import Path
 
 import pytest
 
 from aind_acquisition_builder.profiles import BehaviorProfile, EcephysProfile, load_profile, parse_profile
-from aind_acquisition_builder.push import build_transfer_plan, infer_start_time, push_recording, transfer_recording
+from aind_acquisition_builder.push import build_transfer_plan, infer_start_time, transfer_recording
+from aind_acquisition_builder.scripts.cli import main
+
+RECORDING = "786867_2026-07-08_10-12-00"
 
 
 class TestLoadProfile:
@@ -15,9 +18,7 @@ class TestLoadProfile:
             r"""
 modality = "behavior"
 stage = '\\vast\bwcd\staging'
-instrument_id = "EPHYS_RIG_323"
 source_root = "D:/behavior"
-parser = "justframes"
 """.strip()
         )
 
@@ -32,14 +33,11 @@ parser = "justframes"
             {
                 "modality": "ecephys",
                 "stage": "S:/stage",
-                "instrument_id": "323_EPHYS2-VR_20261204",
-                "rig_config": "C:/metadata/rig_config.json",
                 "source_roots": [{"name": "recording_drive_d", "path": "D:/ecephys"}],
             }
         )
 
         assert isinstance(profile, EcephysProfile)
-        assert profile.instrument_id == "323_EPHYS2-VR_20261204"
         assert [(root.name, root.root) for root in profile.source_roots] == [("recording_drive_d", Path("D:/ecephys"))]
 
     def test_load_ecephys_profile(self, tmp_path):
@@ -48,10 +46,6 @@ parser = "justframes"
             r"""
 modality = "ecephys"
 stage = '\\vast\bwcd\staging'
-instrument_id = "EPHYS_RIG_323"
-rig_config = "C:/metadata/rig_config.json"
-insertions_dir = "C:/metadata/insertions"
-metadata_source_name = "recording"
 
 [[source_roots]]
 name = "recording"
@@ -68,7 +62,6 @@ path = "E:/open-ephys"
         assert isinstance(profile, EcephysProfile)
         assert [source.name for source in profile.source_roots] == ["recording", "sync"]
         assert profile.source_roots[0].root == Path("D:/open-ephys")
-        assert profile.insertions_dir == Path("C:/metadata/insertions")
 
 
 class TestPushDryRun:
@@ -86,18 +79,16 @@ class TestPushDryRun:
         stage = tmp_path / "stage"
         profile = BehaviorProfile(
             stage=stage,
-            instrument_id="EPHYS_RIG_323",
             source_root=tmp_path / "source",
         )
 
-        result = push_recording(
+        result = transfer_recording(
             profile,
             subject_id="786867",
             recording="786867_2026-07-08_10-12-00",
             dry_run=True,
         )
 
-        assert result.partial_path is None
         assert result.session_dir == stage / "ecephys_786867_2026-07-08_10-12-00"
         assert "behavior video recordings" in result.plan_text
         assert not stage.exists()
@@ -108,14 +99,12 @@ class TestTransferOnly:
     def _behavior_profile(tmp_path: Path) -> BehaviorProfile:
         return BehaviorProfile(stage=tmp_path / "stage", source_root=tmp_path / "source")
 
-    def test_profiles_load_without_metadata_fields(self, tmp_path):
-        profile = parse_profile(
-            {"modality": "ecephys", "stage": "S:/stage", "source_roots": [{"name": "d", "path": "D:/ecephys"}]}
-        )
+    @pytest.mark.parametrize("field", ["instrument_id", "rig_config", "parser", "source_rots"])
+    def test_unknown_profile_fields_are_refused(self, field):
+        data = {"modality": "ecephys", "stage": "S:/stage", "source_roots": [{"name": "d", "path": "D:/ecephys"}]}
 
-        assert isinstance(profile, EcephysProfile)
-        assert profile.instrument_id is None
-        assert profile.rig_config is None
+        with pytest.raises(ValueError, match=f"unknown ecephys profile fields: \\['{field}'\\]"):
+            parse_profile({**data, field: "x"})
 
     def test_transfer_copies_and_writes_no_metadata(self, tmp_path):
         recording = "786867_2026-07-08_10-12-00"
@@ -131,20 +120,8 @@ class TestTransferOnly:
         )
 
         assert copied == [result.plan]
-        assert result.partial_path is None
         assert result.session_dir.is_dir()
         assert list(result.session_dir.glob("partial_*.json")) == []
-
-    def test_generating_metadata_without_instrument_id_says_what_is_missing(self, tmp_path):
-        recording = "786867_2026-07-08_10-12-00"
-        (tmp_path / "source" / recording / "behavior").mkdir(parents=True)
-
-        class Copier:
-            def copy_plan(self, plan: object) -> None:
-                pass
-
-        with pytest.raises(ValueError, match="requires instrument_id"):
-            push_recording(self._behavior_profile(tmp_path), subject_id="786867", recording=recording, copier=Copier())
 
 
 class TestPlatformAndLayout:
@@ -189,3 +166,52 @@ class TestPlatformAndLayout:
     def test_bad_values_are_refused(self, field, value, message):
         with pytest.raises(ValueError, match=message):
             parse_profile({"modality": "behavior", "stage": "S:/", "source_root": "D:/b", field: value})
+
+
+class TestPushCli:
+    @staticmethod
+    def _profile(tmp_path: Path) -> Path:
+        path = tmp_path / "behavior.toml"
+        path.write_text(
+            f"modality = 'behavior'\nstage = '{tmp_path / 'stage'}'\nsource_root = '{tmp_path / 'source'}'\n"
+        )
+        (tmp_path / "source" / RECORDING / "behavior").mkdir(parents=True)
+        return path
+
+    def test_dry_run_prints_the_plan_and_copies_nothing(self, tmp_path, capsys):
+        main(
+            [
+                "push",
+                "--profile",
+                str(self._profile(tmp_path)),
+                "--subject",
+                "786867",
+                "--recording",
+                RECORDING,
+                "--dry-run",
+            ]
+        )
+
+        assert "ecephys_786867_2026-07-08_10-12-00" in capsys.readouterr().out
+        assert not (tmp_path / "stage").exists()
+
+    def test_metadata_left_behind_exits_nonzero_after_copying(self, tmp_path, capsys, monkeypatch):
+        profile = self._profile(tmp_path)
+        (tmp_path / "source" / RECORDING / "subject.json").write_text('{"schema_version": "2.0.80", "subject_id": "a"}')
+        session_metadata = tmp_path / "stage" / "ecephys_786867_2026-07-08_10-12-00" / "metadata-dir"
+        session_metadata.mkdir(parents=True)
+        (session_metadata / "subject.json").write_text('{"schema_version": "2.0.80", "subject_id": "b"}')
+        copied: list[object] = []
+
+        class Copier:
+            def copy_plan(self, plan: object) -> None:
+                copied.append(plan)
+
+        monkeypatch.setattr("aind_acquisition_builder.push.RobocopyCopier", Copier)
+
+        with pytest.raises(SystemExit) as exit_info:
+            main(["push", "--profile", str(profile), "--subject", "786867", "--recording", RECORDING])
+
+        assert exit_info.value.code == 1
+        assert len(copied) == 1
+        assert "metadata NOT carried" in capsys.readouterr().err

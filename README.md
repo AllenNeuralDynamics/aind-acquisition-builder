@@ -18,10 +18,7 @@ uv tool install aind-acquisition-builder   # the acquisition-builder command
 uv add aind-acquisition-builder            # as a library
 ```
 
-Add the `upgrade` extra to read v1 `session.json` / `rig.json`. `push`
-generates metadata only when the matching generator,
-`aind-behavior-video-metadata` or `aind-bwcd-ephys-metadata-generation`, is
-installed beside it; staging alone needs neither.
+Add the `upgrade` extra to read v1 `session.json` / `rig.json`.
 
 To develop the code, run:
 ```bash
@@ -30,39 +27,43 @@ uv sync --all-extras --all-groups
 
 ## CLI
 
-`acquisition-builder` can push one rig's contribution into a shared session
-directory and later merge all `partial_*.json` files into `acquisition.json`.
-For the intended boundary between this reusable builder and rig-specific
-operator tooling, see [RIG_LAYERING.md](RIG_LAYERING.md).
+`push` stages each rig's recording into the session folder; `combine` and
+`check` then assemble the metadata files that the rig software and the
+generators (such as `aind-bwcd-ephys-metadata-generation`, run on the staged
+session) wrote into its `metadata-dir/`. Nothing here generates metadata.
 
-Behavior rig profile example:
+### Staging a recording
+
+`push` copies one rig PC's recording into the session folder on the stage
+share, joining the folder a peer rig already made for the same session when
+their start times fall within the profile's peer window. Metadata files the rig
+software left in the recording (`metadata_dirs`, by default `metadata-dir/`
+and then the recording's top level) are carried into the session's
+`metadata-dir/`. A file that would overwrite a different one there, or mix v1
+with v2 files, is left behind, and `push` exits 1 after copying the data.
+
+Behavior rig profile:
 
 ```toml
 modality = "behavior"
 stage = '\\vast\bwcd\staging'
-instrument_id = "EPHYS_RIG_323"
 source_root = "D:/behavior-sessions"
-parser = "justframes"
-layout = "nested-videos"   # or "modality-folders"
-platform = "ecephys"       # session folder prefix; both rigs must match
+layout = "modality-folders"   # default "nested-videos"
+platform = "ecephys"          # session folder prefix; every rig in a session must match
 ```
 
-`layout` says how a recording folder is arranged. `nested-videos` (the
-default) takes `behavior/` with `behavior-videos/` inside it and moves the
-videos to the session's top level; `modality-folders` copies `behavior/` and
-an optional `behavior-videos/` that already sit side by side. `platform` is
-the first part of the session folder name, `<platform>_<subject>_<date>`,
-and defaults to `ecephys`.
+`layout` says how a recording folder is arranged. `nested-videos` takes
+`behavior/` with `behavior-videos/` inside it and moves the videos to the
+session's top level; `modality-folders` copies `behavior/` and an optional
+`behavior-videos/` that already sit side by side. `platform` is the first part
+of the session folder name, `<platform>_<subject>_<date>`, and defaults to
+`ecephys`.
 
-Ecephys rig profile example:
+Ecephys rig profile:
 
 ```toml
 modality = "ecephys"
 stage = '\\vast\bwcd\staging'
-instrument_id = "EPHYS_RIG_323"
-rig_config = "C:/metadata/rig_config.json"
-insertions_dir = "C:/metadata/insertions"
-metadata_source_name = "recording"
 
 [[source_roots]]
 name = "recording"
@@ -73,17 +74,11 @@ name = "sync"
 path = "E:/open-ephys"
 ```
 
-Run a dry run first:
+A profile naming any other field is refused. Run a dry run first, then push:
 
 ```bash
 acquisition-builder push --profile ephys_rig323.toml --subject 786867 --recording 786867_2026-07-08_10-12-00 --dry-run
-```
-
-Then push and merge:
-
-```bash
 acquisition-builder push --profile ephys_rig323.toml --subject 786867 --recording 786867_2026-07-08_10-12-00
-acquisition-builder merge //vast/bwcd/staging/ecephys_786867_2026-07-08_10-12-00 --acquisition-type "Ephys + Behavior"
 ```
 
 ### Combining sources' own acquisition/instrument files

@@ -33,7 +33,6 @@ upgrade = [
 
 [package.dev-dependencies]
 dev = [
-    { name = "aind-data-schema-models" },
     { name = "codespell" },
     { name = "interrogate" },
     { name = "mypy" },
@@ -42,7 +41,6 @@ dev = [
     { name = "ruff" },
 ]
 jupyter = [
-    { name = "aind-data-schema-models" },
     { name = "codespell" },
     { name = "interrogate" },
     { name = "ipykernel" },
@@ -67,7 +65,6 @@ provides-extras = ["upgrade"]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "aind-data-schema-models" },
     { name = "codespell" },
     { name = "interrogate" },
     { name = "mypy" },
@@ -76,7 +73,6 @@ dev = [
     { name = "ruff" },
 ]
 jupyter = [
-    { name = "aind-data-schema-models" },
     { name = "codespell" },
     { name = "interrogate" },
     { name = "ipykernel" },
